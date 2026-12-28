@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+.review/
+.DS_Store
+Thumbs.db
+/loader/Mods/
+/loader/RoadLoader.exe
+/loader/*.zip

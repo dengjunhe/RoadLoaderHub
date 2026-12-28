@@ -1,0 +1,228 @@
+"""Offline review and publication tools for the RoadLoader community catalog. Python 3.10+."""
+import argparse
+import datetime as dt
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / 'docs'
+CATALOG = SITE / 'catalog.json'
+REPO = 'dengjunhe/RoadLoaderHub'
+ID = re.compile(r'[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*')
+VERSION = re.compile(r'(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})', re.ASCII)
+RESERVED = re.compile(r'(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\..*)?', re.I)
+TYPES = {'.gd','.json','.md','.txt','.png','.jpg','.jpeg','.webp','.ogg','.wav','.csv','.tres','.tscn','.gdshader','.svg'}
+GROUPS = ['界面显示','实用工具','辅助功能','车辆','地图','其他']
+SIZE = 8*1024*1024
+EXPANDED = 32*1024*1024
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def valid_id(value):
+    return (isinstance(value, str) and len(value)<=64 and ID.fullmatch(value)
+            and not RESERVED.fullmatch(value))
+
+def clean(text,n):
+    return (isinstance(text,str) and 0<len(text)<=n and text==text.strip() and
+            not re.search(r'[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]',text))
+
+def json_dict(pairs):
+    obj = {}
+    for key, val in pairs:
+        check(key not in obj,'清单中有重复的键')
+        obj[key]=val
+    return obj
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def read_zip(blob):
+    check(0<len(blob)<=SIZE and blob[:4]==b'PK\x03\x04','请选择不超过 8 MiB 的 ZIP')
+    files={}; seen=set(); total=0
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        check(1<=len(z.infolist())<=512,'ZIP 应包含 1 到 512 项')
+        for f in z.infolist():
+            check(f.orig_filename==f.filename and not f.flag_bits&1,'路径异常或压缩包加密')
+            check(f.compress_type in (0,8),'请使用普通存储或 Deflate 压缩')
+            check(stat.S_IFMT(f.external_attr>>16) in (0,stat.S_IFREG,stat.S_IFDIR),'不接受链接或设备文件')
+            name=f.filename.removesuffix('/')
+            parts=name.split('/')
+            check(len(name)<=160 and not re.search(r'[\\:*?"<>|]',name),'路径过长或包含非法字符')
+            for part in parts:
+                check(clean(part,100) and not part.startswith('.') and not part.endswith('.') and
+                      not RESERVED.fullmatch(part),'不支持隐藏文件、保留名称或不安全路径')
+            key=name.casefold()
+            check(key not in seen,'存在重复路径（含大小写冲突）')
+            seen.add(key)
+            if f.is_dir():
+                check(not f.file_size,'目录项包含数据')
+                continue
+            check(Path(name).suffix.lower() in TYPES,'不允许此文件类型：'+name)
+            total+=f.file_size
+            check(total<=EXPANDED,'解压后不能超过 32 MiB')
+            check(not name.endswith('mod.json') or f.file_size<=65536,'mod.json 过大')
+            raw=z.read(f)
+            check(len(raw)==f.file_size and not raw.startswith(b'MZ'),'文件长度异常或包含程序')
+            if Path(name).suffix.lower() in {'.gd','.json','.md','.txt','.tscn','.tres','.gdshader','.csv','.svg'}:
+                check(b'\x00' not in raw,'文本包含空字符')
+                raw.decode('utf-8')
+            files[name]=raw
+    check(files,'ZIP 为空')
+    if 'mod.json' not in files:
+        top=next(iter(files)).split('/')[0]+'/'
+        check(all(k.startswith(top) for k in files),'只能有一个 MOD 目录')
+        files={k[len(top):]:v for k,v in files.items()}
+    normalized={n.casefold() for n in files}
+    for key in files:
+        prefix=key.split('/')[:-1]
+        check(not any('/'.join(prefix[:i]).casefold() in normalized for i in range(1,len(prefix)+1)), '文件和目录同名')
+    check('mod.json' in files and files.get('main.gd',b'').strip(),'缺少 mod.json 或 main.gd')
+    check(sum(n.split('/')[-1].lower()=='mod.json' for n in files)==1,'每个压缩包只能包含一个 MOD')
+    manifest=json.loads(files['mod.json'].decode('utf-8-sig'),object_pairs_hook=json_dict)
+    check(isinstance(manifest,dict),'mod.json 必须是对象')
+    for key,limit in [('id',64),('name',60),('version',24),('author',48)]:
+        check(clean(manifest.get(key),limit),'请检查字段 '+key)
+    check(valid_id(manifest['id']),'ID 格式不正确')
+    check(VERSION.fullmatch(manifest['version']),'版本号应为三段数字，例如 1.0.0')
+    deps=manifest.get('requires',[])
+    check(isinstance(deps,list) and len(deps)<=32 and all(valid_id(d) for d in deps)
+          and len(set(deps))==len(deps) and manifest['id'] not in deps,'依赖无效、重复或包含自身')
+    return manifest,files
+
+def archive(files):
+    stream=io.BytesIO()
+    with zipfile.ZipFile(stream,'w') as z:
+        for key in sorted(files):
+            item=zipfile.ZipInfo(key,(2026,1,1,0,0,0))
+            item.compress_type=zipfile.ZIP_DEFLATED
+            item.create_system=3
+            item.external_attr=0o100644<<16
+            z.writestr(item,files[key])
+    return stream.getvalue()
+
+def catalog():
+    return json.loads(CATALOG.read_text(encoding='utf-8'))
+
+def ensure_dependencies(mods):
+    pending={m['id']:set(m['requires']) for m in mods}
+    check(len(pending)==len(mods),'重复 ID')
+    resolved=set()
+    while pending:
+        ready=[key for key,req in pending.items() if req<=resolved]
+        check(ready,'存在循环或缺少依赖：'+', '.join(sorted(pending)))
+        for key in ready:
+            resolved.add(key)
+            del pending[key]
+
+def add(source,title,summary,category,owner,login,issue,cover='desert',date=None):
+    check(clean(title,48) and clean(summary,120) and category in GROUPS,'请核对标题、简介和分类')
+    m,files=read_zip(source)
+    # Only re-pack vetted content. This strips extraneous ZIP metadata and normalizes root paths.
+    data=archive(files)
+    check(read_zip(data)[0]==m,'打包校验失败')
+    mid=m['id'];version=m['version']
+    rows=catalog() if CATALOG.exists() else []
+    old=next((i for i in rows if i['id']==mid),None)
+    if old:
+        check(old['owner']==owner,'此 MOD 只能由首次投稿的 GitHub 账号更新')
+        check(tuple(map(int,version.split('.')))>tuple(map(int,old['version'].split('.'))),'版本号必须高于当前版本')
+        cover=old['cover']
+    if owner!=50830705:
+        check(not mid.startswith('road.') and m['author'].lower()!='dengjunhe','项目保留名称')
+    filename=mid+'-'+version+'.zip'
+    target=SITE/'files'/filename
+    check(not target.exists(),'已有同名发布文件')
+    row=dict(id=mid,title=title,summary=summary,category=category,version=version,
+             author=m['author'],owner=owner,login=login,issue=issue,requires=m.get('requires',[]),
+             date=date or dt.datetime.now(dt.timezone.utc).date().isoformat(),cover=cover,
+             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source))
+    if old:
+        rows[rows.index(old)]=row
+    else:
+        rows.append(row)
+    ensure_dependencies(rows)
+    target.write_bytes(data)
+    tmp=CATALOG.with_suffix('.tmp')
+    try:
+        tmp.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+        os.replace(tmp,CATALOG)
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    return row
+
+def validate():
+    rows=catalog()
+    ensure_dependencies(rows)
+    for r in rows:
+        check(r['file']==r['id']+'-'+r['version']+'.zip' and valid_id(r['id']) and VERSION.fullmatch(r['version']),'记录文件名异常')
+        data=(SITE/'files'/r['file']).read_bytes()
+        m,files=read_zip(data)
+        check(digest(data)==r['sha256'] and len(data)==r['size'],'文件与清单不符')
+        check(all(m[k]==r[k] for k in ['id','author','version']) and m.get('requires',[])==r['requires'],'清单与 MOD 不符')
+        check(clean(r['title'],48) and clean(r['summary'],120) and r['category'] in GROUPS,'元数据有误')
+        check(re.fullmatch(r'[a-z0-9_-]+',r['cover']) and (SITE/'assets'/(r['cover']+'.webp')).is_file(),'缺少封面')
+        if r['issue'] is None:
+            for name,content in files.items():
+                check((ROOT/'examples'/r['id']/name).read_bytes().replace(b'\r\n',b'\n')==content.replace(b'\r\n',b'\n'),'示例源文件不匹配')
+        print(r['file'],r['sha256'])
+
+def issue_data(number):
+    check(number>0,'请输入投稿编号')
+    proc=subprocess.run(['gh','api','repos/'+REPO+'/issues/'+str(number)],capture_output=True,timeout=35)
+    check(not proc.returncode,'读取 GitHub Issue 失败，请检查网络及 GitHub CLI 登录状态')
+    issue=json.loads(proc.stdout)
+    check(issue['state']=='open' and 'pull_request' not in issue and issue['user']['type']=='User','仅接受未关闭的个人账号投稿')
+    return issue
+
+def inspect(source):
+    m,files=read_zip(source)
+    print(json.dumps(m,ensure_ascii=True,indent=2))
+    for key,data in files.items():
+        print(ascii(key),len(data),'bytes')
+    print('SHA-256',digest(source))
+
+def main():
+    parser=argparse.ArgumentParser(description='RoadLoaderHub 目录维护')
+    sub=parser.add_subparsers(dest='action',required=True)
+    sub.add_parser('check')
+    sub.add_parser('inspect').add_argument('zip',type=Path)
+    publish=sub.add_parser('approve')
+    publish.add_argument('number',type=int)
+    publish.add_argument('zip',type=Path)
+    publish.add_argument('--sha256',required=True)
+    publish.add_argument('--title',required=True)
+    publish.add_argument('--summary',required=True)
+    publish.add_argument('--category',choices=GROUPS,required=True)
+    args=parser.parse_args()
+    if args.action=='check':
+        validate()
+        return
+    check(args.zip.stat().st_size<=SIZE,'超过 8 MiB')
+    source=args.zip.read_bytes()
+    if args.action=='inspect':
+        inspect(source)
+        return
+    check(digest(source)==args.sha256,'ZIP 与人工审核的指纹不同')
+    issue=issue_data(args.number)
+    body=issue.get('body') or ''
+    check(re.search(r'(?im)^SHA-256[：:]\s*'+args.sha256+r'\s*$',body),'投稿单缺少与文件匹配的 SHA-256')
+    check(re.search(r'https://github\.com/user-attachments/files/\d+/[^\s)]+\.zip\b',body,re.I),'投稿单缺少 GitHub ZIP 附件')
+    add(source,args.title,args.summary,args.category,issue['user']['id'],issue['user']['login'],args.number)
+    validate()
+    print('已生成本地目录和 ZIP，核对 git diff 后提交。')
+
+if __name__=='__main__':
+    try:
+        main()
+    except (ValueError,zipfile.BadZipFile,OSError,subprocess.SubprocessError,RuntimeError,RecursionError) as err:
+        sys.exit(str(err))

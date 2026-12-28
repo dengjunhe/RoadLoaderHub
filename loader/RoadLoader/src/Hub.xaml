@@ -1,0 +1,41 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="RoadLoader Hub  /  The Long Drive" Width="850" Height="635" MinWidth="660" MinHeight="430" Background="#0E1923" Foreground="#F9F3E8" FontSize="14" FontFamily="Segoe UI, Microsoft YaHei UI" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
+ <Grid Margin="25,22">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Margin="0,0,0,16">
+   <StackPanel><TextBlock Text="ROADLOADER  /  HUB" Foreground="#FFAF65" FontWeight="SemiBold" FontSize="12"/><TextBlock x:Name="HubTitle" FontSize="24" FontWeight="Bold"/></StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="Website" Margin="0,0,10,0"/><Button x:Name="Submit" Foreground="#211B17" Background="#FFAF65"/></StackPanel>
+  </Grid>
+  <Grid Grid.Row="1" Margin="0,0,0,18">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="SearchLabel" Foreground="#B5C9D4" VerticalAlignment="Center"/>
+   <TextBox x:Name="Filter" MaxLength="80" Foreground="#FAF5E5" Background="#152631" BorderBrush="#364F60" Padding="10,0" VerticalContentAlignment="Center" Margin="12,0" CaretBrush="#FFA662" Grid.Column="1"/>
+   <Button x:Name="Reload" Grid.Column="2"/>
+  </Grid>
+  <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+   <ItemsControl x:Name="Results">
+    <ItemsControl.ItemTemplate><DataTemplate>
+     <Border Background="#192934" Padding="17,14" CornerRadius="10" Margin="0,0,4,10">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel Margin="0,0,10,0">
+        <Button Tag="detail" HorizontalAlignment="Left" Background="Transparent" Height="27" Padding="0" ToolTip="RoadLoader Hub"><TextBlock Text="{Binding Heading}" Foreground="#FFBD7E" FontWeight="SemiBold" FontSize="17"/></Button>
+        <TextBlock Text="{Binding Byline}" Foreground="#A9C1D1" Margin="0,2,0,4" FontSize="13"/>
+        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding Dependency}" Foreground="#91DABA" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap"/>
+       </StackPanel>
+       <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <Button Content="{Binding ActionText}" IsEnabled="{Binding Available}" ToolTipService.ShowOnDisabled="True" ToolTip="{Binding ToolTip}" Background="#FFAF65" Foreground="#211B17" MinWidth="100" MaxWidth="155"/>
+        <TextBlock Text="{Binding FileSize}" Foreground="#B5CBD6" FontSize="13" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+       </StackPanel>
+      </Grid>
+     </Border>
+    </DataTemplate></ItemsControl.ItemTemplate>
+   </ItemsControl>
+  </ScrollViewer>
+  <Grid Grid.Row="3" Margin="0,10,0,0">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="Message" Foreground="#BBCEDA" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+   <Button x:Name="Back" Grid.Column="1" MinWidth="88"/>
+  </Grid>
+ </Grid>
+</Window>
