@@ -1,6 +1,6 @@
 # RoadLoader Hub · 长途旅行 MOD 仓库
 
-[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.2.0-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
+[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.2.1-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
 
 ![RoadLoader 公路主题](docs/assets/desert.webp)
 
@@ -8,7 +8,7 @@
 
 ## 开始使用
 
-1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.2.0](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.2.0)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
+1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.2.1](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.2.1)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
 2. 运行 RoadLoader.exe，点击「启用加载器」。从「在线仓库」下载安装，或把本站下载的 MOD ZIP 拖进管理器。
 3. 确认来源可信后，勾选 MOD 和需要的依赖。下次从 Steam 启动时生效，游戏中按 **F8** 查看加载状态。
 

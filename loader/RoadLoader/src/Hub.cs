@@ -60,13 +60,17 @@ partial class Manager {
         return all;
     }
     static byte[] Fetch(string part,int cap,CancellationToken cancel) {
+        // The standalone .NET Framework compiler targets older TLS defaults.
+        // Use TLS 1.2 for GitHub without overriding certificate checks.
+        ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         Exception last=null;
-        foreach(var origin in new[]{HubURL,HubMirror}){
+        foreach(var origin in new[]{HubURL,HubURL,HubMirror}){
             cancel.ThrowIfCancellationRequested();
+            if(last!=null && cancel.WaitHandle.WaitOne(300))cancel.ThrowIfCancellationRequested();
             var request=(HttpWebRequest)WebRequest.Create(origin+part);
             request.AllowAutoRedirect=false;
-            request.Timeout=15000;request.ReadWriteTimeout=15000;
-            request.UserAgent="RoadLoader/1.2.0";
+            request.Timeout=10000;request.ReadWriteTimeout=10000;
+            request.UserAgent="RoadLoader/1.2.1";
             request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             try{
                 using(cancel.Register(request.Abort))

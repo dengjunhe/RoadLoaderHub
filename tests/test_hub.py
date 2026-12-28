@@ -18,7 +18,7 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.2.0-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.2.1-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
         with zipfile.ZipFile(package) as z:

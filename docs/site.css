@@ -20,7 +20,7 @@ header{border-bottom:1px solid #ffffff12;background:#101b25}
 .brand b{color:var(--hot);margin-left:5px}
 .actions{margin-left:auto;gap:28px}
 nav{gap:34px;align-self:stretch;white-space:nowrap;font-weight:500}
-nav a{display:flex;align-items:center;position:relative;color:#b8c7d0;font-size:.95rem}
+nav a{align-self:stretch;display:flex;align-items:center;position:relative;color:#b8c7d0;font-size:.95rem}
 nav a.current,.hero em,.kicker,nav a:hover,.help:hover,.repo:hover,footer a:hover,.subtle:hover,.title:hover{color:var(--hot)}
 nav a.current:after{content:"";height:3px;position:absolute;bottom:0;left:0;right:0;background:currentColor;border-radius:2px}
 .repo{gap:9px;color:#d7e1e8;font-size:.96rem}

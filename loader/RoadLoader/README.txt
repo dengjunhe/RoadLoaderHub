@@ -1,4 +1,4 @@
-﻿RoadLoader 1.2.0  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.2.1  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
@@ -10,7 +10,7 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
 「上传 MOD」会打开网页。选择 ZIP 预检，用 GitHub 账号将同一文件附到投稿单后提交。
 投稿附件公开可见，上架前由维护者人工审核。联网失败仍可在管理器导入本地 ZIP。
 
-从 1.0 或 1.1 升级
+从 1.0、1.1 或 1.2.0 升级
 关闭管理器和游戏，备份改动过的示例 MOD，然后将新版解压到原目录，覆盖同名文件。
 保留现有的 override.cfg 和 RoadLoader/enabled.txt，不需要重新勾选。
 原先由管理器写入的配置首行仍保留「; RoadLoader 1.0」作为兼容标记。
