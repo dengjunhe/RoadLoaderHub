@@ -1,4 +1,5 @@
 import {checkZip} from './check.js'
+import {submissionDraft} from './submission.js'
 const $=id=>document.getElementById(id)
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
 const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
@@ -144,12 +145,10 @@ $('submission').onsubmit=e=>{
   if(!mod||!$('confirm').checked)return
   const desc=$('description').value.trim().replace(/\s+/g,' ')
   if(!desc){$('description').value='';$('description').reportValidity();return}
-  const plain=s=>s.replace(/[@<>\[\]`]/g,' ')
-  const title='[MOD] '+plain(mod.name)+' v'+mod.version
-  const body=['请将刚才检查过的 ZIP 拖到下一行，等上传完成后再提交。','', '', 'MOD ID: '+mod.id,'版本: '+mod.version,'作者: '+plain(mod.author),'分类: '+$('group').value,'功能: '+plain(desc),'依赖: '+(mod.requires.join(', ')||'无'),'SHA-256: '+mod.hash,'','我有权在本仓库公开分发这些文件，并同意人工审核和重新打包。'].join('\n')
+  const {title,body}=submissionDraft(mod,$('group').value,desc)
   $('backup').hidden=false
   $('body').value=body
-  $('again').onclick=()=>window.open(repo+'/issues/new','_blank','noopener,noreferrer')
+  $('again').onclick=()=>window.open(repo+'/issues/new?title='+encodeURIComponent(title),'_blank','noopener,noreferrer')
   const url=repo+'/issues/new?'+new URLSearchParams({title,body}).toString().replaceAll('+','%20')
   window.open(url,'_blank','noopener,noreferrer')
 }

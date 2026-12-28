@@ -6,8 +6,8 @@
 
 1. [打开上传页](https://dengjunhe.github.io/RoadLoaderHub/#upload)，拖入你的 MOD ZIP。浏览器会在本地读取清单、检查基本结构并计算 SHA-256。
 2. 填写分类和功能说明，写明快捷键，确认分发权限。点击「前往 GitHub 附件投稿」。
-3. 登录 GitHub。在新 Issue 的正文中拖入刚才的 ZIP，等上传进度结束、附件链接出现后再点击 Create。请保留 SHA-256 这一行。若登录后正文丢失，回到上传页复制下方备份，重新打开投稿单。
-4. [在 Issues 中跟进](https://github.com/dengjunhe/RoadLoaderHub/issues)。通过审核后才能在官网及加载器目录看到作品。
+3. 登录 GitHub。在新 Issue 的正文中拖入同一个 ZIP，等上传进度结束、附件链接出现后再点击 Create。每份投稿只附一个 ZIP。保留自动填写的标题、字段、SHA-256 和授权声明。若登录后正文丢失，回到上传页复制下方备份，重新打开投稿单并补上附件。
+4. [在 Issues 中跟进](https://github.com/dengjunhe/RoadLoaderHub/issues)。维护者会人工阅读脚本并核对投稿。通过后作品自动上架，官网发布需要一些时间。加载器中重新打开「在线仓库」即可刷新。若被退回，修正后请重新生成投稿单，避免复用旧文件的校验值。
 
 更新时请使用原投稿 GitHub 账号、相同 MOD ID 和更高的三段版本号。需要下架时，用同一账号提交 Issue，注明 MOD ID 和原投稿编号。下架目录条目不会移除 Git 历史或已被下载的副本。
 

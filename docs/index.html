@@ -68,7 +68,7 @@
 <dialog id="upload" aria-labelledby="upload-title"><div class="dialog-body">
 <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
 <div class="kicker">ROADLOADER HUB</div><h2 id="upload-title">上传 MOD</h2>
-<p>先在本机检查压缩包，再登录 GitHub，将同一个 ZIP 拖进投稿单正文并提交。附件会公开，审核通过后才在仓库上架。</p>
+<p>先在本机检查压缩包，再将同一个 ZIP 拖进 GitHub 投稿单正文并提交。附件会公开。审核通过后，作品会自动出现在本站和加载器的在线仓库。</p>
 <label class="drop" id="drop"><input type="file" id="file" accept=".zip,application/zip"><svg><use href="#zip"/></svg>
 <b id="fileName">选择或拖入 MOD 压缩包</b><span>ZIP · 最大 8 MiB · 每包一个 MOD</span></label>
 <div id="validation" aria-live="polite"></div>
@@ -77,8 +77,8 @@
 <label>功能简介<textarea id="description" maxlength="120" required placeholder="说明功能、快捷键和使用方式"></textarea></label>
 <label class="accept"><input type="checkbox" required id="confirm">我有权公开分发这些文件，包内没有游戏本体、私人数据或恶意代码。</label>
 <button type="submit" class="button hot"><svg><use href="#git"/></svg>前往 GitHub 附件投稿</button>
-<p class="small">需要 GitHub 账号。请等附件上传完再点 Create。更新作品请使用同一个账号和更高版本号。</p>
-<div id="backup" hidden><p>在 GitHub 页面继续添加附件。若登录后内容丢失，请复制下方正文，再<button id="again" type="button">打开空白投稿单</button>。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea></div>
+<p class="small">每份投稿只附一个 ZIP，保留校验值和授权声明。请等附件上传完再点 Create。更新作品请使用原账号和更高版本号。</p>
+<div id="backup" hidden><p>若登录后内容丢失，请复制下方正文，再<button id="again" type="button">重新打开投稿单</button>，粘贴正文并补上附件。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea></div>
 </form>
 <details><summary>打包要求和示例</summary><p>压缩包根目录或唯一一层子目录包含 <code>main.gd</code> 和 <code>mod.json</code>。入口继承 Node，支持无参数构造。示例清单如下。</p>
 <pre>{"id":"yourname.hello","name":"Hello",
