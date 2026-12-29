@@ -1,4 +1,4 @@
-﻿RoadLoader 1.2.1  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.2.2  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
@@ -10,14 +10,20 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
 「上传 MOD」会打开网页。选择 ZIP 预检，用 GitHub 账号将同一文件附到投稿单后提交。
 投稿附件公开可见，上架前由维护者人工审核。联网失败仍可在管理器导入本地 ZIP。
 
-从 1.0、1.1 或 1.2.0 升级
+单机玩法移植（从在线仓库单独下载，默认关闭）
+• M-ultiTool，原作者 M-，移植者：Dengjunhe。Alt+M 打开工具箱，Esc 关闭。
+• AI Traffic，原作者 runden，移植者：Dengjunhe。Alt+J 生成，Alt+Shift+J 调密度，Ctrl+Alt+J 清理。
+• Attach EVERYTHING，原作者 Kuri，移植者：Dengjunhe。Alt+K 固定或解除，Alt+Shift+K 撤销。
+这些是适配 new-test 的非官方玩法移植，功能与原版有差异。完整说明见各 MOD 目录的 README.md。
+
+从 1.0 至 1.2.1 升级
 关闭管理器和游戏，备份改动过的示例 MOD，然后将新版解压到原目录，覆盖同名文件。
 保留现有的 override.cfg 和 RoadLoader/enabled.txt，不需要重新勾选。
 原先由管理器写入的配置首行仍保留「; RoadLoader 1.0」作为兼容标记。
 
 常用操作
 • 在标题下方点击「作者 Dengjunhe · B 站主页」可用默认浏览器访问作者空间。
-• Ctrl + F 搜索名称、ID 或作者。F5 重新扫描。Esc 清除搜索并返回全部列表。
+• Ctrl + F 搜索名称、ID、作者或移植者。F5 重新扫描。Esc 清除搜索并返回全部列表。
 • 切换「已勾选」或「需处理」筛选，悬停在问题描述上可看到完整原因。
 • 每行右侧的文件夹按钮打开对应 MOD 目录。可同时拖入多个 ZIP，各包独立导入。
 • 需处理列表检查目录、清单和依赖。脚本运行结果请看游戏内 F8 面板和日志。
@@ -79,6 +85,7 @@ get_parent().mods["road.fps"] 访问已声明依赖的节点。加载器挂在 /
 ID 最长 64 个字符，以小写字母或数字开头，可使用小写字母、数字、下划线、短横线、
 分隔段落的单点。可选的 author 字符串会显示在名称下方，支持按作者搜索。requires 可省略或填 ID 数组，例如 ["road.fps"]。不比较依赖版本。
 管理器按 ID 排序保存 RoadLoader/enabled.txt，每行一项。依赖先于使用它的 MOD 挂载。
+移植作品保留原作者 author，另填 portedBy。可在 originalVersion 和 sourceUrl 中记录原作版本和 TLD Workshop 链接。
 打包时只压缩自己的 MOD 文件，不要分发游戏本体、游戏资源或个人配置。
 
 English
@@ -88,11 +95,16 @@ checks verify consistency only. Review code before enabling. Submit via the webs
 attaching the same ZIP to the public GitHub issue. Releases require manual review.
 
 To upgrade, close the game and manager. Back up customized sample files, then
-extract the new package over version 1.0. Keep override.cfg and enabled.txt.
+extract the new package over the previous version. Keep override.cfg and enabled.txt.
 Click the Dengjunhe button for Bilibili. Ctrl+F searches titles, IDs and authors.
 F5 refreshes the list. Esc clears filters. Drop multiple ZIPs to import in bulk.
 The Issues filter shows invalid files and blocked dependencies. Check the log for
-runtime errors. An optional author string in mod.json is displayed under the name.
+runtime errors. For ports, keep the original creator in author and add portedBy.
+Available separately from the Hub for single player only
+  Alt+M   M-ultiTool by M- (ported by Dengjunhe)
+  Alt+J   AI Traffic by runden (ported by Dengjunhe)
+  Alt+K   Attach EVERYTHING by Kuri (ported by Dengjunhe)
+These are unofficial gameplay ports. See each mod's README.md for differences.
 
 Unofficial Windows x64 loader for The Long Drive, Steam new-test, Godot 4.8.
 Tested on build 27709497. Legacy Unity DLLs and BepInEx plugins are incompatible.

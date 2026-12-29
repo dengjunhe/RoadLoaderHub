@@ -23,6 +23,9 @@ partial class Manager {
         public string title {get;set;}
         public string summary {get;set;}
         public string author {get;set;}
+        public string portedBy {get;set;}
+        public string originalVersion {get;set;}
+        public string sourceUrl {get;set;}
         public string id {get;set;}
         public string version {get;set;}
         public string file {get;set;}
@@ -31,7 +34,7 @@ partial class Manager {
         public string[] requires {get;set;}
         public int size {get;set;}
         public string Heading {get{return title+"    v"+version;}}
-        public string Byline {get{return author+"   /   "+id+"   /   "+category;}}
+        public string Byline {get{return (portedBy==null?author+"   /   ":"")+id+"   /   "+category+(portedBy==null?"":"\n"+Credits(author,portedBy));}}
         public string Description {get{return summary;}}
         public string Dependency {get{return requires.Length==0?T("无依赖","No dependencies"):T("依赖 ","Requires ")+String.Join(", ",requires);}}
         public string FileSize {get{return size<1024?size+" B":(size/1024.0).ToString("0.#")+" KiB";}}
@@ -55,6 +58,8 @@ partial class Manager {
         var seen=new HashSet<string>();
         foreach(var m in all){
             Check(m!=null&&Valid(m.id)&&seen.Add(m.id)&&m.version!=null&&Regex.IsMatch(m.version,@"\A[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}\z")&&m.file==m.id+"-"+m.version+".zip"&&m.sha256!=null&&Regex.IsMatch(m.sha256,@"\A[a-f0-9]{64}\z")&&m.size>0&&m.size<=MaxPackage&&m.requires!=null&&m.requires.Length<=32&&m.requires.All(Valid)&&new[]{m.title,m.summary,m.author,m.category}.All(x=>!String.IsNullOrWhiteSpace(x)&&x.Length<=256&&x.All(c=>!Char.IsControl(c))),"Invalid catalog entry");
+            Check(m.portedBy==null||(CreditText(m.portedBy,48)&&CreditText(m.author,48)
+                &&(m.originalVersion==null||CreditText(m.originalVersion,32))&&(m.sourceUrl==null||CreditText(m.sourceUrl,220))),"Invalid port credits");
             SafePart(m.id);
         }
         return all;
@@ -70,7 +75,7 @@ partial class Manager {
             var request=(HttpWebRequest)WebRequest.Create(origin+part);
             request.AllowAutoRedirect=false;
             request.Timeout=10000;request.ReadWriteTimeout=10000;
-            request.UserAgent="RoadLoader/1.2.1";
+            request.UserAgent="RoadLoader/1.2.2";
             request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             try{
                 using(cancel.Register(request.Abort))
@@ -125,7 +130,7 @@ partial class Manager {
         bool busy=false,loaded=false;
         ((TextBlock)hub.FindName("HubTitle")).Text=T("在线 MOD 仓库","Online mods");
         ((TextBlock)hub.FindName("SearchLabel")).Text=T("搜索","Search");
-        query.ToolTip=T("搜索名称、ID、分类或作者","Name, ID, category or author");
+        query.ToolTip=T("搜索名称、ID、分类、作者或移植者","Name, ID, category, author or porter");
         refresh.Content=T("刷新","Refresh");submit.Content=T("上传 MOD","Submit mod");web.Content=T("网页版","Website");close.Content=T("返回","Back");
         close.Click+=(s,e)=>hub.Close();
         submit.Click+=(s,e)=>Run(()=>Open(HubURL+"#upload"));
@@ -133,7 +138,7 @@ partial class Manager {
         hub.Closed+=(s,e)=>cancel.Cancel();
         hub.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape)hub.Close();};
         Action redraw=()=>{
-            var results=catalog.Where(m=>(m.title+" "+m.id+" "+m.category+" "+m.author+" "+m.summary).IndexOf(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToList();
+            var results=catalog.Where(m=>(m.title+" "+m.id+" "+m.category+" "+m.author+" "+m.portedBy+" "+m.summary).IndexOf(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToList();
             list.ItemsSource=results;
             if(!busy&&loaded)message.Text=results.Count==0?T("没有匹配的 MOD","No matching mods"):
                 T("共 "+results.Count+" 项。下载后默认停用，请确认来源后再勾选。",results.Count+" results. New mods are disabled until you trust and enable them.");

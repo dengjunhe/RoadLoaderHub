@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
-import {checkZip} from '../docs/check.js'
+import {checkZip,validCredits} from '../docs/check.js'
 const files=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
 const mods=JSON.parse(files('catalog.json'))
 const mock=extra=>new File([execFileSync(process.platform==='win32'?'python':'python3',['-c',
@@ -14,10 +14,16 @@ test('Catalog, hashes and archive compatibility',async()=>{
    assert.equal(data.hash,m.sha256)
    assert.equal(data.id,m.id)
    assert.equal(data.version,m.version)
+   for(const key of ['author','portedBy','sourceUrl','originalVersion'])assert.equal(data[key],m[key])
    assert.deepEqual(data.requires,m.requires)
    assert.equal(file.size,m.size)
    assert.ok(files('assets/'+m.cover+'.webp').length)
  }
+})
+test('Only allow supported source pages and readable port credits',()=>{
+ assert.equal(validCredits({}),true)
+ for(const sourceUrl of ['javascript:foo','https://tldworkshop.com.example/mods/foo','http://tldworkshop.com/mods/foo','https://tldworkshop.com/mods/foo?redirect=abc'])assert.equal(validCredits({portedBy:'X',sourceUrl}),false)
+ for(const portedBy of ['',null,12,' A','a\nb'])assert.equal(validCredits({portedBy}),false)
 })
 test('Reject over-limit ZIP, invalid paths, binary files and corrupted archives',async()=>{
  await assert.rejects(checkZip(new File(['no'],'a.zip')))
@@ -43,14 +49,28 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  await import('../docs/site.js')
  await new Promise(r=>setImmediate(r))
  assert.match(get('cards').innerHTML,/road.clock/)
+ for(const [id,author] of [['road.multitool','M-'],['road.ai-traffic','runden'],['road.attach-everything','Kuri']]){
+   get('q').value=id;get('q').oninput()
+   assert.ok(get('cards').innerHTML.includes('原作者：'+author))
+   assert.ok(get('cards').innerHTML.includes('移植者：Dengjunhe'))
+   location.hash='#mod/'+id;events.hashchange()
+   const page=get('info').innerHTML
+   assert.ok(page.includes('<dt>原作者</dt><dd>'+author))
+   assert.ok(page.includes('<dt>移植者</dt><dd>Dengjunhe'))
+   assert.ok(page.includes(mods.find(m=>m.id===id).sourceUrl))
+ }
+ get('q').value='runden';get('q').oninput()
+ assert.match(get('cards').innerHTML,/road.ai-traffic/)
+ assert.doesNotMatch(get('cards').innerHTML,/road.fps/)
  get('q').value='road.fps';get('q').oninput()
+ assert.doesNotMatch(get('cards').innerHTML,/移植者/)
  assert.doesNotMatch(get('cards').innerHTML,/road.clock/)
  get('q').value='';get('q').oninput()
- get('filters').onclick({target:{closest:()=>({dataset:{group:mods[1].category}})}})
+ get('filters').onclick({target:{closest:()=>({dataset:{group:mods.find(m=>m.id==='road.clock').category}})}})
  assert.doesNotMatch(get('cards').innerHTML,/road.fps/)
  get('cards').onclick({target:{closest:()=>({dataset:{fav:'road.clock'}})}})
  location.hash='#saved';events.hashchange();assert.match(get('cards').innerHTML,/road.clock/);assert.doesNotMatch(get('cards').innerHTML,/road.reticle/)
- location.hash='#mod/road.clock';events.hashchange();assert.ok(get('detail').open);assert.ok(get('info').innerHTML.includes(mods[1].sha256))
+ location.hash='#mod/road.clock';events.hashchange();assert.ok(get('detail').open);assert.ok(get('info').innerHTML.includes(mods.find(m=>m.id==='road.clock').sha256))
  await get('file').onchange({target:{files:[mock('')]}})
  assert.equal(get('submission').hidden,false)
  get('description').value='test & note';get('confirm').checked=true

@@ -1,6 +1,6 @@
 extends Node
 
-const VERSION := "1.2.1"
+const VERSION := "1.2.2"
 var base := OS.get_executable_path().get_base_dir()
 var mods := {}
 var order: Array[String] = []

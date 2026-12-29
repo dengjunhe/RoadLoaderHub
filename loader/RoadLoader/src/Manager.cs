@@ -18,7 +18,7 @@ using Microsoft.Win32;
 [assembly:AssemblyTitle("RoadLoader")]
 [assembly:AssemblyCompany("Dengjunhe")]
 [assembly:AssemblyProduct("RoadLoader")]
-[assembly:AssemblyVersion("1.2.1.0")]
+[assembly:AssemblyVersion("1.2.2.0")]
 
 partial class Manager {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
@@ -33,8 +33,21 @@ partial class Manager {
     static void Check(bool ok,string why){if(!ok) throw new InvalidDataException(why);}
     static bool Valid(string id){return id!=null && id.Length<=64 && Regex.IsMatch(id,@"\A[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*\z");}
     public class Manifest {
-        public string id,name,version,author;
+        public string id,name,version,author,portedBy,sourceUrl,originalVersion;
         public string[] requires;
+    }
+    static string Credits(string author,string porter) {
+        if(String.IsNullOrWhiteSpace(porter))return author;
+        return T("原作者：","Original author: ")+author+"\n"+T("移植者：","Ported by: ")+porter;
+    }
+    static bool CreditText(string s,int limit){
+        return !String.IsNullOrWhiteSpace(s)&&s==s.Trim()&&s.Length<=limit&&!Regex.IsMatch(s,@"[\p{Cc}\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]");
+    }
+    static string OptionalCredit(Dictionary<string,object> row,string key,int limit){
+        if(!row.ContainsKey(key))return null;
+        var value=row[key] as string;
+        Check(CreditText(value,limit),"Invalid "+key);
+        return value;
     }
     static Manifest ReadMod(string path) {
         string file=Path.Combine(path,"mod.json");
@@ -44,6 +57,12 @@ partial class Manager {
         Check(obj!=null && new[]{"id","name","version"}.All(k=>obj.ContainsKey(k)&&obj[k] is string),"Invalid mod.json");
         var m=new Manifest{id=(string)obj["id"],name=(string)obj["name"],version=(string)obj["version"],requires=new string[0]};
         m.author=obj.ContainsKey("author") ? obj["author"] as string : null;
+        m.portedBy=OptionalCredit(obj,"portedBy",48);
+        if(m.portedBy!=null){
+            Check(CreditText(m.author,48),"Missing original author");
+            m.originalVersion=OptionalCredit(obj,"originalVersion",32);
+            m.sourceUrl=OptionalCredit(obj,"sourceUrl",220);
+        }
         if(obj.ContainsKey("requires")){
             var deps=obj["requires"] as object[];
             Check(deps!=null && deps.All(x=>Valid(x as string)),"Invalid requires");
@@ -89,7 +108,8 @@ partial class Manager {
                 (sub.Length==1 && Directory.GetFiles(temp).Length==0?sub[0]:temp);
             var m=ReadMod(path);
             if(expected!=null){
-                Check(m.id==expected.id && m.version==expected.version && m.author==expected.author && m.requires.SequenceEqual(expected.requires),
+                Check(m.id==expected.id && m.version==expected.version && m.author==expected.author && m.portedBy==expected.portedBy &&
+                      (m.portedBy==null || (m.sourceUrl==expected.sourceUrl && m.originalVersion==expected.originalVersion)) && m.requires.SequenceEqual(expected.requires),
                     T("清单与在线记录不符，已取消安装。","Package metadata mismatch."));
             }
             SafePart(m.id);

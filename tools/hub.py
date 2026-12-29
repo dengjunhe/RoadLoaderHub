@@ -45,6 +45,23 @@ def json_dict(pairs):
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+def port_fields(m):
+    if 'portedBy' not in m:
+        return {}
+    check(clean(m['portedBy'],48),'请填写移植者署名')
+    if 'originalVersion' in m:
+        check(clean(m['originalVersion'],32),'原作版本格式有误')
+    if 'sourceUrl' in m:
+        url=m['sourceUrl']
+        check(clean(url,220) and re.fullmatch(r'https://tldworkshop\.com/mods/[a-zA-Z0-9_-]+(?:\?target=unity-stable)?',url),
+              '原作链接请使用 TLD Workshop 的 MOD 详情页')
+    return {k:m[k] for k in ('portedBy','originalVersion','sourceUrl') if k in m}
+
+def check_port_update(old, m):
+    if old and 'portedBy' in old:
+        check(all(m.get(k)==old.get(k) for k in ('author','portedBy','sourceUrl')),
+              '更新移植包时需要保留原作者、移植者和原作链接')
+
 def read_zip(blob):
     check(0<len(blob)<=SIZE and blob[:4]==b'PK\x03\x04','请选择不超过 8 MiB 的 ZIP')
     files={}; seen=set(); total=0
@@ -96,6 +113,7 @@ def read_zip(blob):
     deps=manifest.get('requires',[])
     check(isinstance(deps,list) and len(deps)<=32 and all(valid_id(d) for d in deps)
           and len(set(deps))==len(deps) and manifest['id'] not in deps,'依赖无效、重复或包含自身')
+    port_fields(manifest)
     return manifest,files
 
 def archive(files):
@@ -136,6 +154,7 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
         check(old['owner']==owner,'此 MOD 只能由首次投稿的 GitHub 账号更新')
         check(tuple(map(int,version.split('.')))>tuple(map(int,old['version'].split('.'))),'版本号必须高于当前版本')
         cover=old['cover']
+        check_port_update(old,m)
     if owner!=50830705:
         check(not mid.startswith('road.') and m['author'].lower()!='dengjunhe','项目保留名称')
     filename=mid+'-'+version+'.zip'
@@ -144,7 +163,7 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
     row=dict(id=mid,title=title,summary=summary,category=category,version=version,
              author=m['author'],owner=owner,login=login,issue=issue,requires=m.get('requires',[]),
              date=date or dt.datetime.now(dt.timezone.utc).date().isoformat(),cover=cover,
-             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source))
+             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source),**port_fields(m))
     if old:
         rows[rows.index(old)]=row
     else:
@@ -169,6 +188,7 @@ def validate():
         m,files=read_zip(data)
         check(digest(data)==r['sha256'] and len(data)==r['size'],'文件与清单不符')
         check(all(m[k]==r[k] for k in ['id','author','version']) and m.get('requires',[])==r['requires'],'清单与 MOD 不符')
+        check(port_fields(m)==port_fields(r),'移植信息与包内署名不一致')
         check(clean(r['title'],48) and clean(r['summary'],120) and r['category'] in GROUPS,'元数据有误')
         check(re.fullmatch(r'[a-z0-9_-]+',r['cover']) and (SITE/'assets'/(r['cover']+'.webp')).is_file(),'缺少封面')
         if r['issue'] is None:

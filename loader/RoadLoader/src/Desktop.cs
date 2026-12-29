@@ -25,7 +25,7 @@ partial class Manager {
         public bool Active;
         public string Name { get { return Mod==null?Id:Mod.name; } }
         public string Version { get { return Mod==null?"—":"v"+Mod.version.TrimStart('v','V'); } }
-        public string Detail { get { return Mod==null?T("格式错误","Invalid manifest"):Id+(String.IsNullOrWhiteSpace(Mod.author)?"":"   /   "+Mod.author); } }
+        public string Detail { get { return Mod==null?T("格式错误","Invalid manifest"):Id+(String.IsNullOrWhiteSpace(Mod.author)?"":(Mod.portedBy==null?"   /   ":"\n")+Credits(Mod.author,Mod.portedBy)); } }
         public bool CanToggle { get {return Mod!=null||Active;} }
         public string Ink { get {return Error!=null?Warn:Active?Green:Cool;} }
         public string Status { get {return Error!=null?T("需处理","Issue"):Active?T("已勾选","Selected"):T("已停用","Off");} }
@@ -171,7 +171,7 @@ partial class Manager {
         Wire("On",T("已勾选","Selected"),()=>SelectFilter(1));
         Wire("Problems",null,()=>SelectFilter(2));
         Wire("Clear",null,()=>{Search.Clear();Search.Focus();});
-        Label("Placeholder").Text=T("搜索名称、ID 或作者","Search name, ID or author");
+        Label("Placeholder").Text=T("搜索名称、ID、作者或移植者","Name, ID, author or porter");
         Search.TextChanged+=(s,e)=>ApplyFilter();
         Wire("None",T("全部停用","Uncheck all"),()=>{if(Ask(T("取消所有 MOD 的勾选？","Uncheck all mods?"))){Save(new string[0]);Refresh();}});
         Wire("Log",T("查看日志","View log"),()=>{var p=Path.Combine(Home,"latest.log");Check(File.Exists(p),T("尚未生成日志。","No log yet."));Open(p);});

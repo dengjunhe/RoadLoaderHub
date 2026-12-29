@@ -2,7 +2,7 @@ const fail = (test, msg="ZIP 结构异常，请重新打包。")=>{ if(!test) th
 const text = new TextDecoder("utf-8",{fatal:true})
 const reserved = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\.|$)/i
 const idOK = s=>typeof s==="string" && s.length<=64 && /^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*$/.test(s) && !reserved.test(s)
-const clean = (s,n)=>typeof s==="string" && s && s.length<=n && s.trim()===s && !/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(s)
+const clean = (s,n)=>typeof s==="string" && s.length>0 && s.length<=n && s.trim()===s && !/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(s)
 export async function sha(bytes){
   const hash=await crypto.subtle.digest('SHA-256',bytes)
   return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
@@ -32,6 +32,12 @@ function crc32(bytes){
   let c=0xffffffff
   for(let i=0;i<bytes.length;i++) c=table[(c^bytes[i])&255]^(c>>>8)
   return (c^0xffffffff)>>>0
+}
+export function validCredits(m){
+  if(m.portedBy===undefined)return true
+  return clean(m.portedBy,48)
+    && (m.originalVersion===undefined||clean(m.originalVersion,32))
+    && (m.sourceUrl===undefined||clean(m.sourceUrl,220)&&/^https:\/\/tldworkshop\.com\/mods\/[a-zA-Z0-9_-]+(?:\?target=unity-stable)?$/.test(m.sourceUrl))
 }
 export async function checkZip(file){
   fail(/\.zip$/i.test(file.name) && file.size>=22 && file.size<=8388608,'请选择不超过 8 MiB 的 MOD ZIP。')
@@ -88,7 +94,9 @@ export async function checkZip(file){
   fail(m && idOK(m.id),'请使用小写字母或数字开头的 MOD ID，最多 64 位。')
   fail(clean(m.name,60) && clean(m.author,48),'请在 mod.json 中填写名称 name 和作者 author。')
   fail(clean(m.version,24) && /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(m.version),'版本号需要三段数字，例如 1.0.0。')
+  fail(validCredits(m),'请核对移植者、原作版本或 TLD Workshop 原作链接。')
   const deps=m.requires===undefined?[]:m.requires
   fail(Array.isArray(deps) && deps.length<=32 && deps.every(idOK) && new Set(deps).size===deps.length && !deps.includes(m.id),'依赖无效、重复或包含自己。')
-  return {id:m.id,name:m.name,author:m.author,version:m.version,requires:deps,hash:await sha(bytes)}
+  return {id:m.id,name:m.name,author:m.author,version:m.version,requires:deps,
+    ...(m.portedBy?{portedBy:m.portedBy,sourceUrl:m.sourceUrl,originalVersion:m.originalVersion}:{}),hash:await sha(bytes)}
 }

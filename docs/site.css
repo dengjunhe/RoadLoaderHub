@@ -77,7 +77,12 @@ option{background:var(--field)}
 .meta{margin-top:auto;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px}
 .author{color:#b4c4cd;font-size:.9rem;gap:7px;min-width:0}
 .author span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.author svg{width:17px}
+.author svg{width:17px;flex:none}
+.credits{display:grid;gap:3px;min-width:0}
+.credits .porter{font-size:.83rem;color:#96b0be}
+.meta{flex-wrap:wrap}
+.meta .download{flex:none}
+@media(max-width:1100px) and (min-width:851px){.credits{font-size:.83rem}.meta .download{padding:0 9px}.author svg{display:none}}
 .download{background:#ffae6316;color:#ffb66f;border:1px solid #ffa45245;min-height:36px;font-size:.9rem;padding:0 14px;gap:7px}
 .download svg{width:17px}
 .download:hover{background:var(--hot);color:#191a19}

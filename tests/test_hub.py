@@ -18,7 +18,7 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.2.1-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.2.2-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
         with zipfile.ZipFile(package) as z:
@@ -30,6 +30,28 @@ class Checks(unittest.TestCase):
                 path=(hub.ROOT/'examples'/name[5:]) if name.startswith('Mods/') else hub.ROOT/'loader'/name
                 self.assertTrue(path.is_file(),name)
                 self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),path.read_bytes().replace(b'\r\n',b'\n'))
+    def test_ports(self):
+        rows={r['id']:r for r in hub.catalog()}
+        for key,author in [('road.multitool','M-'),('road.ai-traffic','runden'),('road.attach-everything','Kuri')]:
+            with self.subTest(key=key):
+                r=rows[key]
+                self.assertEqual(r['author'],author)
+                self.assertEqual(r['portedBy'],'Dengjunhe')
+                self.assertTrue(r['sourceUrl'].startswith('https://tldworkshop.com/mods/'))
+                manifest,files=hub.read_zip((hub.SITE/'files'/r['file']).read_bytes())
+                self.assertEqual(hub.port_fields(manifest),hub.port_fields(r))
+                self.assertEqual(set(files),{'main.gd','mod.json','README.md'})
+                self.assertIn('原作者：'+author,files['README.md'].decode())
+                self.assertIn('移植者：Dengjunhe',files['README.md'].decode())
+        self.assertNotIn('portedBy',rows['road.fps'])
+    def test_update_preserves_credits(self):
+        m=dict(id='demo.port',author='A',portedBy='B',name='Demo',version='1.0.0',sourceUrl='https://tldworkshop.com/mods/demo')
+        hub.check_port_update(m,dict(m,originalVersion='2'))
+        for key in ('author','portedBy','sourceUrl'):
+            with self.assertRaises(ValueError):hub.check_port_update(m,{**m,key:'other'})
+        for bad in [dict(portedBy=' '),dict(portedBy=None),dict(sourceUrl='javascript:alert(1)'),dict(sourceUrl='https://tldworkshop.com.example/mods/x'),dict(originalVersion=42)]:
+            with self.assertRaises(ValueError):
+                hub.read_zip(hub.archive({'mod.json':json.dumps({**m,**bad}).encode(),'main.gd':b'extends Node'}))
     def test_unsafe(self):
         for name in ['../evil.gd','/root.gd','CON.txt','sub/aux.txt','folder/../b.txt','a.exe','a.cmd','a.zip','MAIN.gd','.env','x.dll','sub/mod.json','A:stream.txt','a.json/a.gd']:
             with self.subTest(name=name):

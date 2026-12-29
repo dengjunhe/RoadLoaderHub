@@ -8,6 +8,7 @@ export function submissionDraft(mod,category,description){
     'MOD ID: '+mod.id,
     '版本: '+mod.version,
     '作者: '+plain(mod.author),
+    ...(mod.portedBy?['移植者: '+plain(mod.portedBy)]:[]),
     '分类: '+category,
     '功能: '+plain(description.trim().replace(/\s+/g,' ')),
     '依赖: '+(mod.requires.join(', ')||'无'),

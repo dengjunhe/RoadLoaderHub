@@ -1,0 +1,10 @@
+{
+  "id": "road.ai-traffic",
+  "name": "AI Traffic · 公路车流",
+  "version": "1.0.0",
+  "author": "runden",
+  "portedBy": "Dengjunhe",
+  "sourceUrl": "https://tldworkshop.com/mods/ai-traffic?target=unity-stable",
+  "originalVersion": "69.1",
+  "requires": []
+}

@@ -21,6 +21,8 @@
 {"id":"yourname.hello","name":"旅途问候","version":"1.0.0","author":"YourName","requires":[]}
 ```
 
+移植作品请在 `author` 保留原作者，在 `portedBy` 单独填移植者。可选填原作版本 `originalVersion` 和 TLD Workshop 原作链接 `sourceUrl`。仓库和管理器会分别显示署名，投稿账号只用于审核与后续维护。更新移植包时保留原作者、移植者和原作链接。署名不能替代分发授权。
+
 `main.gd` 的示例内容
 
 ```gdscript

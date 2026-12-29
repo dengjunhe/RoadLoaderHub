@@ -1,5 +1,5 @@
-import {checkZip} from './check.js'
-import {submissionDraft} from './submission.js'
+import {checkZip,validCredits} from './check.js?v=122'
+import {submissionDraft} from './submission.js?v=122'
 const $=id=>document.getElementById(id)
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
 const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
@@ -34,14 +34,16 @@ function render(){
   const categories=['全部',...new Set(items.map(m=>m.category))]
   $('filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'" data-group="'+esc(c)+'">'+esc(c)+(c==='全部'?'<span>'+selected.length+'</span>':'')+'</button>').join('')
   const q=$('q').value.toLowerCase().trim()
-  const list=selected.filter(m=>(category==='全部'||category===m.category)&&[m.title,m.id,m.summary,m.author,m.category,m.login].join(' ').toLowerCase().includes(q))
+  const list=selected.filter(m=>(category==='全部'||category===m.category)&&[m.title,m.id,m.summary,m.author,m.portedBy,m.category,m.login].join(' ').toLowerCase().includes(q))
   list.sort((a,b)=>$('order').value==='size'?a.size-b.size:$('order').value==='title'?a.title.localeCompare(b.title,'zh-CN'):b.date.localeCompare(a.date))
   $('cards').innerHTML=list.map(m=>`<article class="card">
     <a class="cover" href="#mod/${m.id}" aria-label="${esc(m.title)}详情"><img src="assets/${m.cover}.webp" alt="" width="900" height="375"></a>
     <button class="fav" data-fav="${m.id}" aria-label="${likes.has(m.id)?'取消收藏':'收藏'}${esc(m.title)}" aria-pressed="${likes.has(m.id)}">${icon('heart')}</button>
     <div class="pad"><div class="headline"><h3><a class="title" href="#mod/${m.id}">${esc(m.title)}</a></h3><span class="version">v${esc(m.version)}</span></div>
     <p>${esc(m.summary)}</p>
-    <div class="meta"><div class="author">${icon('user')}<span>${esc(m.author)}</span></div>
+    <div class="meta"><div class="author">${icon('user')}<div class="credits">${m.portedBy?
+    '<span>原作者：'+esc(m.author)+'</span><span class="porter">移植者：'+esc(m.portedBy)+'</span>':
+    '<span>'+esc(m.author)+'</span>'}</div></div>
     <a class="button download" aria-label="下载 ${esc(m.title)} ZIP" download href="files/${m.file}">${icon('down')}下载 ZIP</a></div></div></article>`).join('')
   if(!list.length){
     $('cards').innerHTML='<div class="notice">'+(savedOnly&&!selected.length?'这里还没有收藏。点击封面上的心形即可收藏。':'没有找到匹配的 MOD。')+' <button id="reset">查看全部</button></div>'
@@ -58,11 +60,13 @@ function detail(m){
   $('info').innerHTML=`<img class="poster" src="assets/${m.cover}.webp" alt="">
     <div class="chips"><span class="chip">${esc(m.category)}</span><span class="version">v${esc(m.version)}</span></div>
     <h2>${esc(m.title)}</h2><p>${esc(m.summary)}</p>
-    <dl><dt>作者</dt><dd>${esc(m.author)} · <a href="${url}" target="_blank" rel="noopener">${m.issue?'查看投稿':'查看源码'}</a></dd>
+    <dl><dt>${m.portedBy?'原作者':'作者'}</dt><dd>${esc(m.author)}${m.portedBy&&m.sourceUrl?' · <a href="'+esc(m.sourceUrl)+'" target="_blank" rel="noopener noreferrer">原作'+(m.originalVersion?' v'+esc(m.originalVersion):'')+'</a>':''}</dd>
+    ${m.portedBy?'<dt>移植者</dt><dd>'+esc(m.portedBy)+'</dd>':''}
+    <dt>${m.portedBy?'移植版本':'项目'}</dt><dd><a href="${url}" target="_blank" rel="noopener">${m.issue?'查看投稿':m.portedBy?'使用说明与源码':'查看源码'}</a></dd>
     <dt>MOD ID</dt><dd><code>${m.id}</code></dd><dt>发布时间</dt><dd>${esc(m.date)}</dd><dt>依赖</dt><dd>${deps}</dd>
     <dt>适用版本</dt><dd>new-test · Godot 4.8</dd><dt>文件大小</dt><dd>${size(m.size)}</dd></dl>
     <div class="hash"><code>SHA-256 &nbsp; ${m.sha256}</code><button id="copy" aria-label="复制校验值">${icon('copy')}</button></div>
-    <p class="warning">${m.id==='road.fps'?'此 MOD 已随加载器附送。':''}下载后将 ZIP 拖进管理器，仅启用信任的脚本。</p>
+    <p class="warning">${m.portedBy&&m.id.startsWith('road.')?'非官方玩法移植，仅供单机使用，功能与旧版有差异。':''}${m.id==='road.fps'?'此 MOD 已随加载器附送。':''}下载后将 ZIP 拖进管理器，仅启用信任的脚本。</p>
     <div class="bottom"><a class="button hot" href="files/${m.file}" download>${icon('down')}下载 ZIP</a>
     <a href="#guide" class="subtle">安装指南</a><button id="share" class="subtle">复制链接</button></div>`
   for(const [element,value] of [['copy',m.sha256],['share',location.href]]){
@@ -104,7 +108,7 @@ async function load(){
     const response=await fetch('./catalog.json',{cache:'no-cache'})
     if(!response.ok)throw Error('HTTP '+response.status)
     const data=await response.json()
-    if(!Array.isArray(data)||data.some(m=>!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(m.id)||!/^\d+\.\d+\.\d+$/.test(m.version)||m.file!==m.id+'-'+m.version+'.zip'||!/^[a-z0-9_-]+$/.test(m.cover)||!/^[a-f0-9]{64}$/.test(m.sha256)||!Array.isArray(m.requires)||(m.issue!==null&&!Number.isInteger(m.issue))))throw Error('Invalid catalog')
+    if(!Array.isArray(data)||data.some(m=>!validCredits(m)||!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(m.id)||!/^\d+\.\d+\.\d+$/.test(m.version)||m.file!==m.id+'-'+m.version+'.zip'||!/^[a-z0-9_-]+$/.test(m.cover)||!/^[a-f0-9]{64}$/.test(m.sha256)||!Array.isArray(m.requires)||(m.issue!==null&&!Number.isInteger(m.issue))))throw Error('Invalid catalog')
     items=data;failed=false
   }catch{failed=true}
   ready=true;render();route()
@@ -121,8 +125,9 @@ async function prepare(file){
     const prev=items.find(m=>m.id===result.id)
     if(prev && result.version.localeCompare(prev.version,'en',{numeric:true})<=0)throw Error('已收录 v'+prev.version+'，更新请提高版本号，首次投稿请换一个 ID。')
     if(!prev && result.id.startsWith('road.'))throw Error('road. 为项目保留前缀，请使用自己的命名空间。')
+    if(prev?.portedBy&&['author','portedBy','sourceUrl'].some(k=>prev[k]!==result[k]))throw Error('请保留原作者、移植者和原作链接。')
     mod=result
-    $('validation').textContent='格式检查通过，尚未上传。'+mod.name+' · '+mod.id+' · v'+mod.version
+    $('validation').textContent='格式检查通过，尚未上传。'+mod.name+' · '+mod.id+' · v'+mod.version+(mod.portedBy?' · 原作者：'+mod.author+' · 移植者：'+mod.portedBy:'')
     $('submission').hidden=false
     $('description').value=prev?.summary||''
     $('group').value=prev?.category||'其他'
