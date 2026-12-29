@@ -1,0 +1,10 @@
+{
+  "id": "demo.fpslink",
+  "name": "帧率联动",
+  "author": "Dengjunhe",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "requires": [
+    "road.fps"
+  ]
+}

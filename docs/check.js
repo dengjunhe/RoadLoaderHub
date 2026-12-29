@@ -94,9 +94,10 @@ export async function checkZip(file){
   fail(m && idOK(m.id),'请使用小写字母或数字开头的 MOD ID，最多 64 位。')
   fail(clean(m.name,60) && clean(m.author,48),'请在 mod.json 中填写名称 name 和作者 author。')
   fail(clean(m.version,24) && /^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(m.version),'版本号需要三段数字，例如 1.0.0。')
+  fail(m.apiVersion===undefined||m.apiVersion===1,'不支持此插件接口版本，请将 apiVersion 设为数字 1。')
   fail(validCredits(m),'请核对移植者、原作版本或 TLD Workshop 原作链接。')
   const deps=m.requires===undefined?[]:m.requires
   fail(Array.isArray(deps) && deps.length<=32 && deps.every(idOK) && new Set(deps).size===deps.length && !deps.includes(m.id),'依赖无效、重复或包含自己。')
-  return {id:m.id,name:m.name,author:m.author,version:m.version,requires:deps,
+  return {id:m.id,name:m.name,author:m.author,version:m.version,requires:deps,...(m.apiVersion===1?{apiVersion:1}:{}),
     ...(m.portedBy?{portedBy:m.portedBy,sourceUrl:m.sourceUrl,originalVersion:m.originalVersion}:{}),hash:await sha(bytes)}
 }

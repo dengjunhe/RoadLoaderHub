@@ -45,6 +45,13 @@ def json_dict(pairs):
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+def api_fields(m):
+    if 'apiVersion' not in m:
+        return {}
+    level=m['apiVersion']
+    check(type(level) in (int,float) and level==1,'不支持此插件接口版本，请将 apiVersion 设为数字 1')
+    return {'apiVersion':1}
+
 def port_fields(m):
     if 'portedBy' not in m:
         return {}
@@ -113,6 +120,7 @@ def read_zip(blob):
     deps=manifest.get('requires',[])
     check(isinstance(deps,list) and len(deps)<=32 and all(valid_id(d) for d in deps)
           and len(set(deps))==len(deps) and manifest['id'] not in deps,'依赖无效、重复或包含自身')
+    api_fields(manifest)
     port_fields(manifest)
     return manifest,files
 
@@ -163,7 +171,7 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
     row=dict(id=mid,title=title,summary=summary,category=category,version=version,
              author=m['author'],owner=owner,login=login,issue=issue,requires=m.get('requires',[]),
              date=date or dt.datetime.now(dt.timezone.utc).date().isoformat(),cover=cover,
-             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source),**port_fields(m))
+             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source),**api_fields(m),**port_fields(m))
     if old:
         rows[rows.index(old)]=row
     else:
@@ -188,6 +196,7 @@ def validate():
         m,files=read_zip(data)
         check(digest(data)==r['sha256'] and len(data)==r['size'],'文件与清单不符')
         check(all(m[k]==r[k] for k in ['id','author','version']) and m.get('requires',[])==r['requires'],'清单与 MOD 不符')
+        check(api_fields(m)==api_fields(r),'API 版本与归档不一致')
         check(port_fields(m)==port_fields(r),'移植信息与包内署名不一致')
         check(clean(r['title'],48) and clean(r['summary'],120) and r['category'] in GROUPS,'元数据有误')
         check(re.fullmatch(r'[a-z0-9_-]+',r['cover']) and (SITE/'assets'/(r['cover']+'.webp')).is_file(),'缺少封面')

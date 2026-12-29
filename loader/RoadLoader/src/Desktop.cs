@@ -25,7 +25,7 @@ partial class Manager {
         public bool Active;
         public string Name { get { return Mod==null?Id:Mod.name; } }
         public string Version { get { return Mod==null?"—":"v"+Mod.version.TrimStart('v','V'); } }
-        public string Detail { get { return Mod==null?T("格式错误","Invalid manifest"):Id+(String.IsNullOrWhiteSpace(Mod.author)?"":(Mod.portedBy==null?"   /   ":"\n")+Credits(Mod.author,Mod.portedBy)); } }
+        public string Detail { get { return Mod==null?T("格式错误","Invalid manifest"):Id+(Mod.apiVersion==1?"   /   API 1":"")+(String.IsNullOrWhiteSpace(Mod.author)?"":(Mod.portedBy==null?"   /   ":"\n")+Credits(Mod.author,Mod.portedBy)); } }
         public bool CanToggle { get {return Mod!=null||Active;} }
         public string Ink { get {return Error!=null?Warn:Active?Green:Cool;} }
         public string Status { get {return Error!=null?T("需处理","Issue"):Active?T("已勾选","Selected"):T("已停用","Off");} }
@@ -176,6 +176,8 @@ partial class Manager {
         Wire("None",T("全部停用","Uncheck all"),()=>{if(Ask(T("取消所有 MOD 的勾选？","Uncheck all mods?"))){Save(new string[0]);Refresh();}});
         Wire("Log",T("查看日志","View log"),()=>{var p=Path.Combine(Home,"latest.log");Check(File.Exists(p),T("尚未生成日志。","No log yet."));Open(p);});
         Wire("Help",T("使用说明","README"),()=>Open(Path.Combine(Home,"README.txt")));
+        Wire("Develop",T("开发插件","Build mods"),()=>Open(DeveloperGuide()));
+        Btn("Develop").ToolTip=T("打开 API v1 教程和 ZIP 模板生成器","Open the API v1 guide and ZIP generator");
         Wire("Loader",null,()=>{if(installed)RemoveLoader();else Install();Refresh();});
         Wire("Play",T("▶   Steam 启动游戏","▶   Play on Steam"),()=>{Verify();if(!Installed()&&Active().Count>0&&!Ask(T("RoadLoader 未启用，仍要启动游戏吗？","RoadLoader is off. Start anyway?")))return;Open("steam://rungameid/1017180");});
         Find<ItemsControl>("Rows").AddHandler(Button.ClickEvent,new RoutedEventHandler((s,e)=>{
@@ -195,6 +197,10 @@ partial class Manager {
             e.Handled=true;
         };
         Run(Refresh);
+    }
+    static string DeveloperGuide(){
+        var index=Path.Combine(Home,"SDK","index.html");
+        return File.Exists(index)?index:HubURL+"develop/";
     }
     [STAThread] static int Main(string[] args){
         try{

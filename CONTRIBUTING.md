@@ -2,6 +2,8 @@
 
 打包前先确认你有权公开分享全部内容。投稿会公开 GitHub 账号、表单和附件。请勿放入游戏本体、存档、密码、令牌、个人路径或未经授权的素材。
 
+第一次写插件可以使用 [在线编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/) 或阅读 [插件开发指南](DEVELOPING.md)。投稿前请换成自己的 ID 和作者署名，完成单机测试，并在简介中注明支持的加载器版本。请提交单个插件的 ZIP，开发套件本身不能导入。
+
 ## 一次提交一个 ZIP
 
 1. [打开上传页](https://dengjunhe.github.io/RoadLoaderHub/#upload)，拖入你的 MOD ZIP。浏览器会在本地读取清单、检查基本结构并计算 SHA-256。
@@ -18,7 +20,7 @@
 `mod.json` 的示例内容
 
 ```json
-{"id":"yourname.hello","name":"旅途问候","version":"1.0.0","author":"YourName","requires":[]}
+{"id":"yourname.hello","name":"旅途问候","version":"1.0.0","author":"YourName","apiVersion":1,"requires":[]}
 ```
 
 移植作品请在 `author` 保留原作者，在 `portedBy` 单独填移植者。可选填原作版本 `originalVersion` 和 TLD Workshop 原作链接 `sourceUrl`。仓库和管理器会分别显示署名，投稿账号只用于审核与后续维护。更新移植包时保留原作者、移植者和原作链接。署名不能替代分发授权。
@@ -29,9 +31,18 @@
 extends Node
 
 func _ready() -> void:
-    get_parent().note("Hello from " + str(get_meta("mod_id")))
+    if not has_meta("road_api"):
+        get_parent().note("Requires RoadLoader 1.3.0+")
+        return
+    var api = get_meta("road_api")
+    api.log("Hello from " + api.mod_id)
+    api.bind_key(KEY_MASK_ALT | KEY_H, greet)
+
+func greet() -> void:
+    get_meta("road_api").notify("旅途愉快！")
 ```
 
+- 使用 API v1 时声明 `"apiVersion": 1`，请使用数字。旧插件可省略该字段。需要 RoadLoader 1.3.0 或更高版本才能运行上面的示例。
 - ID 长度 1–64，用小写英文字母或数字开头。可用小写字母、数字、短横线、下划线及分段的点，不能用 Windows 保留名称。项目保留 `road.` 前缀。
 - 版本号形如 `1.0.0`，每段最多 6 位，不含前导零。清单不超过 64 KiB。名称最多 60 字符，作者最多 48 字符。
 - 入口继承 Node 或其子类，支持无参数构造。目录可通过 `get_meta("mod_dir")` 访问。可选的 `requires` 是依赖 ID 数组，最多 32 个，需要对应作品先上架，不能形成环。

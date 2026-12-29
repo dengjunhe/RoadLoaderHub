@@ -1,4 +1,4 @@
-﻿RoadLoader 1.2.2  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.3.0  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
@@ -16,7 +16,7 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
 • Attach EVERYTHING，原作者 Kuri，移植者：Dengjunhe。Alt+K 固定或解除，Alt+Shift+K 撤销。
 这些是适配 new-test 的非官方玩法移植，功能与原版有差异。完整说明见各 MOD 目录的 README.md。
 
-从 1.0 至 1.2.1 升级
+从 1.0 至 1.2.2 升级
 关闭管理器和游戏，备份改动过的示例 MOD，然后将新版解压到原目录，覆盖同名文件。
 保留现有的 override.cfg 和 RoadLoader/enabled.txt，不需要重新勾选。
 原先由管理器写入的配置首行仍保留「; RoadLoader 1.0」作为兼容标记。
@@ -62,31 +62,42 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
   更新游戏后若不能使用，请先停用加载器，再核对版本。
 • 若 Steam 库只读，需先让当前用户对游戏目录有写权限。无需管理员权限运行游戏。
 
-给作者
+给作者 · RoadLoader API v1
 
-复制 Mods/road.fps 作为模板。目录名必须与 id 完全一致。所有文件保存为 UTF-8。
-示例布局
-    Mods/example.hello/mod.json
-    Mods/example.hello/main.gd
+点击管理器里的「开发插件」打开随包附带的中文教程和 ZIP 生成器。
+离线入口为 RoadLoader/SDK/index.html。在线地址 https://dengjunhe.github.io/RoadLoaderHub/develop/
+可选择旅途问候（Alt+H）、坐标面板（Alt+P）或帧率联动（Alt+L，需同时启用 road.fps）。
+生成器只在浏览器中处理代码，不执行脚本。解压后可以用文本编辑器继续修改。
+直接改已安装的 Mods/<id>/main.gd 后重启游戏即可，不必反复导入同名 ZIP。
 
-mod.json（标准 JSON，name、version 均为字符串）
-    {"id":"example.hello","name":"Hello","version":"1.0.0","requires":[]}
+最小示例。请将 mod.json 和 main.gd 放入同一个名为 yourname.hello 的目录。
+mod.json
+    {"id":"yourname.hello","name":"旅途问候","author":"YourName","version":"1.0.0","apiVersion":1,"requires":[]}
 
 main.gd
     extends Node
-    func _ready() -> void:
-        get_parent().note("Hello from " + str(get_meta("mod_id")))
-        print(get_meta("mod_dir"))
 
-入口须继承 Node 或其子类，支持无参数构造。使用 _ready() 而非 _init() 访问元数据。
-get_meta("mod_dir") 是绝对目录，get_meta("mod_id") 为 ID。可通过
-get_parent().mods["road.fps"] 访问已声明依赖的节点。加载器挂在 /root/RoadLoader。
-加载时间为启动时的延迟调用，游戏场景未必已就绪，必要时监听 get_tree().scene_changed。
-ID 最长 64 个字符，以小写字母或数字开头，可使用小写字母、数字、下划线、短横线、
-分隔段落的单点。可选的 author 字符串会显示在名称下方，支持按作者搜索。requires 可省略或填 ID 数组，例如 ["road.fps"]。不比较依赖版本。
-管理器按 ID 排序保存 RoadLoader/enabled.txt，每行一项。依赖先于使用它的 MOD 挂载。
-移植作品保留原作者 author，另填 portedBy。可在 originalVersion 和 sourceUrl 中记录原作版本和 TLD Workshop 链接。
-打包时只压缩自己的 MOD 文件，不要分发游戏本体、游戏资源或个人配置。
+    func _ready() -> void:
+        if not has_meta("road_api"):
+            get_parent().note("Requires RoadLoader 1.3.0+")
+            return
+        var api = get_meta("road_api")
+        api.log("Hello from " + api.mod_id)
+        api.bind_key(KEY_MASK_ALT | KEY_H, greet)
+
+    func greet() -> void:
+        get_meta("road_api").notify("旅途愉快！")
+
+入口继承 Node 或子类，支持无参数构造。_ready() 时可能还在菜单。
+通过 api.world_entered 和 api.world_exited 管理场景变化，取玩家时检查 api.get_player() 是否为空。
+api.read_config() 与 api.save_config() 按插件 ID 保存 JSON 配置，单份不超过 64 KiB。
+可选联动在 api.mods_ready 之后通过 api.get_mod(id) 查找，必需依赖写入 requires 数组。
+未声明 apiVersion 的旧插件按已有规则加载。原有 mod_id、mod_dir、get_parent().note() 和 mods 字典保留。
+旧版加载器不识别 apiVersion，向其他人发布前请保留 has_meta 检查并注明最低版本 1.3.0。
+每个 ID 用小写字母或数字开头，最多 64 位，段间用单点分隔，也可包含短横线和下划线。
+社区保留 road. 前缀。每次更新请递增三段版本号，保留原账号和 ID。
+移植作品保留原作者 author，另填 portedBy。可附 originalVersion 和 sourceUrl。
+只打包自己的插件文件，不要包含游戏本体、个人配置、密钥或无权分发的内容。
 
 English
 
@@ -127,10 +138,13 @@ Remove RoadLoader.exe and RoadLoader/ after disabling. Back up your Mods/ first.
 Check RoadLoader/latest.log and %APPDATA%\TLD\logs\godot.log for errors.
 A loaded node can still fail at runtime. A faulty mod can crash the game.
 
-Authors can copy Mods/road.fps. See the JSON and GDScript examples above.
-Use UTF-8, a matching lowercase folder and ID, a string version and optional
-requires array of IDs. Dependencies load first, without version checks.
-Extend Node with a zero-argument constructor. In _ready(), get_meta("mod_dir")
-returns the absolute mod directory. get_parent().mods maps loaded IDs to nodes.
-Wait for scene_changed if your mod needs the game scene. Ship only your own files.
+Use Build mods to open RoadLoader/SDK/index.html. The offline Chinese guide
+generates ZIP templates for Alt+H greetings, an Alt+P position HUD and an
+Alt+L integration with road.fps. Edit the extracted main.gd and restart to test.
+API v1 requires RoadLoader 1.3.0 or later. Set "apiVersion": 1 in mod.json.
+Check has_meta("road_api") in _ready(), then use get_meta("road_api").
+Use world_entered and world_exited to refresh references across scene changes.
+API shortcuts run in single player only. Config is per MOD ID, up to 64 KiB.
+The old mod_id, mod_dir, get_parent().note() and mods map remain available.
+See https://dengjunhe.github.io/RoadLoaderHub/develop/#api for the reference.
 Rebuild the manager on Windows using RoadLoader/src/build.ps1.

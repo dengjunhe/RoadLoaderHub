@@ -1,8 +1,8 @@
-# RoadLoader 1.2.2
+# RoadLoader 1.3.0
 
-[下载编译好的 Windows 版本](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.2.2) 或从源码构建。此目录仅包含加载器源码、美术素材和构建工具。打包脚本还需要仓库提供的帧率示例。
+[下载编译好的 Windows 版本](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.0) 或从源码构建。此目录仅包含加载器源码、美术素材和构建工具。打包时需要仓库中的帧率示例、docs/develop 和 docs/assets。写插件只需打开 [插件开发指南](../DEVELOPING.md)，无需编译加载器。
 
-在本目录的 PowerShell 窗口中运行以下命令。使用 Windows 自带的 .NET Framework 4.8 和 Python 3。
+在本目录的 PowerShell 窗口中运行以下命令。使用 Windows 自带的 .NET Framework 4.8 和 Python 3.10 或以上版本。
 
 ```powershell
 New-Item -ItemType Directory -Path Mods -Force
@@ -11,4 +11,4 @@ Copy-Item ../examples/road.fps Mods/ -Recurse -Force
 python RoadLoader/src/package.py
 ```
 
-解压生成的 ZIP 到游戏目录。更多说明请见 [使用说明](RoadLoader/README.txt)。
+将 `RoadLoader-1.3.0-win64.zip` 完整解压到游戏目录。另一个产物 `RoadLoader-SDK-v1.zip` 供单独分发，解压后打开 `index.html` 即可。更多说明请见 [使用说明](RoadLoader/README.txt)。

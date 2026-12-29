@@ -1,5 +1,5 @@
-import {checkZip,validCredits} from './check.js?v=122'
-import {submissionDraft} from './submission.js?v=122'
+import {checkZip,validCredits} from './check.js?v=130'
+import {submissionDraft} from './submission.js?v=130'
 const $=id=>document.getElementById(id)
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
 const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
@@ -63,7 +63,7 @@ function detail(m){
     <dl><dt>${m.portedBy?'原作者':'作者'}</dt><dd>${esc(m.author)}${m.portedBy&&m.sourceUrl?' · <a href="'+esc(m.sourceUrl)+'" target="_blank" rel="noopener noreferrer">原作'+(m.originalVersion?' v'+esc(m.originalVersion):'')+'</a>':''}</dd>
     ${m.portedBy?'<dt>移植者</dt><dd>'+esc(m.portedBy)+'</dd>':''}
     <dt>${m.portedBy?'移植版本':'项目'}</dt><dd><a href="${url}" target="_blank" rel="noopener">${m.issue?'查看投稿':m.portedBy?'使用说明与源码':'查看源码'}</a></dd>
-    <dt>MOD ID</dt><dd><code>${m.id}</code></dd><dt>发布时间</dt><dd>${esc(m.date)}</dd><dt>依赖</dt><dd>${deps}</dd>
+    ${m.apiVersion===1?'<dt>插件接口</dt><dd><a href="develop/#api">API v1</a> · 需要 RoadLoader 1.3.0 或更新版本</dd>':''}<dt>MOD ID</dt><dd><code>${m.id}</code></dd><dt>发布时间</dt><dd>${esc(m.date)}</dd><dt>依赖</dt><dd>${deps}</dd>
     <dt>适用版本</dt><dd>new-test · Godot 4.8</dd><dt>文件大小</dt><dd>${size(m.size)}</dd></dl>
     <div class="hash"><code>SHA-256 &nbsp; ${m.sha256}</code><button id="copy" aria-label="复制校验值">${icon('copy')}</button></div>
     <p class="warning">${m.portedBy&&m.id.startsWith('road.')?'非官方玩法移植，仅供单机使用，功能与旧版有差异。':''}${m.id==='road.fps'?'此 MOD 已随加载器附送。':''}下载后将 ZIP 拖进管理器，仅启用信任的脚本。</p>
@@ -108,7 +108,7 @@ async function load(){
     const response=await fetch('./catalog.json',{cache:'no-cache'})
     if(!response.ok)throw Error('HTTP '+response.status)
     const data=await response.json()
-    if(!Array.isArray(data)||data.some(m=>!validCredits(m)||!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(m.id)||!/^\d+\.\d+\.\d+$/.test(m.version)||m.file!==m.id+'-'+m.version+'.zip'||!/^[a-z0-9_-]+$/.test(m.cover)||!/^[a-f0-9]{64}$/.test(m.sha256)||!Array.isArray(m.requires)||(m.issue!==null&&!Number.isInteger(m.issue))))throw Error('Invalid catalog')
+    if(!Array.isArray(data)||data.some(m=>!(m.apiVersion===undefined||m.apiVersion===1)||!validCredits(m)||!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(m.id)||!/^\d+\.\d+\.\d+$/.test(m.version)||m.file!==m.id+'-'+m.version+'.zip'||!/^[a-z0-9_-]+$/.test(m.cover)||!/^[a-f0-9]{64}$/.test(m.sha256)||!Array.isArray(m.requires)||(m.issue!==null&&!Number.isInteger(m.issue))))throw Error('Invalid catalog')
     items=data;failed=false
   }catch{failed=true}
   ready=true;render();route()
@@ -127,7 +127,7 @@ async function prepare(file){
     if(!prev && result.id.startsWith('road.'))throw Error('road. 为项目保留前缀，请使用自己的命名空间。')
     if(prev?.portedBy&&['author','portedBy','sourceUrl'].some(k=>prev[k]!==result[k]))throw Error('请保留原作者、移植者和原作链接。')
     mod=result
-    $('validation').textContent='格式检查通过，尚未上传。'+mod.name+' · '+mod.id+' · v'+mod.version+(mod.portedBy?' · 原作者：'+mod.author+' · 移植者：'+mod.portedBy:'')
+    $('validation').textContent='格式检查通过，尚未上传。'+mod.name+' · '+mod.id+' · v'+mod.version+(mod.apiVersion===1?' · API v1':'')+(mod.portedBy?' · 原作者：'+mod.author+' · 移植者：'+mod.portedBy:'')
     $('submission').hidden=false
     $('description').value=prev?.summary||''
     $('group').value=prev?.category||'其他'

@@ -1,6 +1,6 @@
 # RoadLoader Hub · 长途旅行 MOD 仓库
 
-[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.2.2-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
+[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.0-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
 
 ![RoadLoader 公路主题](docs/assets/desert.webp)
 
@@ -8,11 +8,23 @@
 
 ## 开始使用
 
-1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.2.2](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.2.2)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
+1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.3.0](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.0)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
 2. 运行 RoadLoader.exe，点击「启用加载器」。从「在线仓库」下载安装，或把本站下载的 MOD ZIP 拖进管理器。
 3. 确认来源可信后，勾选 MOD 和需要的依赖。下次从 Steam 启动时生效，游戏中按 **F8** 查看加载状态。
 
 MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件，不能保证内容安全。建议先在单人模式测试，联机兼容性未经验证。要恢复原版，从管理器停用加载器。
+
+## 写出第一个插件
+
+打开 [中文教程和插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)，或在 RoadLoader 1.3.0 中点「开发插件」。选「旅途问候」，填写你的 ID 和作者名，修改 `greet()` 里的问候语，点击「下载插件 ZIP」。把生成的 ZIP 拖进管理器，勾选后重启游戏。进入单机世界，按 **Alt+H** 查看自己的提示。
+
+| 模板源码 | 学习内容 | 直接试用 |
+| --- | --- | --- |
+| [旅途问候](examples/demo.hello/main.gd) | 注册快捷键、显示提示、保存计数 | [下载 ZIP](https://dengjunhe.github.io/RoadLoaderHub/develop/samples/demo.hello.zip) · Alt+H |
+| [坐标面板](examples/demo.position/main.gd) | 监听世界切换、读取玩家、更新界面 | [下载 ZIP](https://dengjunhe.github.io/RoadLoaderHub/develop/samples/demo.position.zip) · Alt+P |
+| [帧率联动](examples/demo.fpslink/main.gd) | 声明依赖、访问其他插件，需勾选 `road.fps` | [下载 ZIP](https://dengjunhe.github.io/RoadLoaderHub/develop/samples/demo.fpslink.zip) · Alt+L |
+
+在 `_ready()` 中用 `get_meta("road_api")` 取得 API v1。需要玩家节点时请监听 `world_entered`。旧插件无需修改。[从零编写和调试](DEVELOPING.md) · [查阅全部接口](https://dengjunhe.github.io/RoadLoaderHub/develop/#api) · [下载离线开发套件](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-SDK-v1.zip)
 
 ## 单机玩法移植
 

@@ -33,13 +33,16 @@ partial class Manager {
         public string category {get;set;}
         public string[] requires {get;set;}
         public int size {get;set;}
+        public int? apiVersion {get;set;}
+        public bool Compatible {get{return apiVersion==null||apiVersion==1;}}
         public string Heading {get{return title+"    v"+version;}}
         public string Byline {get{return (portedBy==null?author+"   /   ":"")+id+"   /   "+category+(portedBy==null?"":"\n"+Credits(author,portedBy));}}
         public string Description {get{return summary;}}
-        public string Dependency {get{return requires.Length==0?T("无依赖","No dependencies"):T("依赖 ","Requires ")+String.Join(", ",requires);}}
+        public string Dependency {get{return (apiVersion.HasValue?"API "+apiVersion+"   /   ":"")+(requires.Length==0?T("无依赖","No dependencies"):T("依赖 ","Requires ")+String.Join(", ",requires));}}
         public string FileSize {get{return size<1024?size+" B":(size/1024.0).ToString("0.#")+" KiB";}}
-        public bool Available {get{return !Directory.Exists(Path.Combine(Mods,id));}}
+        public bool Available {get{return Compatible && !Directory.Exists(Path.Combine(Mods,id));}}
         public string ActionText {get{
+            if(!Compatible)return T("升级加载器","Update loader");
             if(Available)return T("下载安装","Install");
             try{
                 var local=ReadMod(Path.Combine(Mods,id));
@@ -47,7 +50,7 @@ partial class Manager {
             }catch{}
             return T("已安装","Installed");
         }}
-        public string ToolTip {get{return Available?"SHA-256 "+sha256:T("已存在同名目录。更新前请先停用并备份旧版。","Folder exists. Disable and back up the installed copy before updating.");}}
+        public string ToolTip {get{if(!Compatible)return T("需要更新的 RoadLoader 插件接口","A newer RoadLoader API is required");return Available?"SHA-256 "+sha256:T("已存在同名目录。更新前请先停用并备份旧版。","Folder exists. Disable and back up the installed copy before updating.");}}
     }
     static string Hash(byte[] data) {
         using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(data)).Replace("-","").ToLowerInvariant();
@@ -75,7 +78,7 @@ partial class Manager {
             var request=(HttpWebRequest)WebRequest.Create(origin+part);
             request.AllowAutoRedirect=false;
             request.Timeout=10000;request.ReadWriteTimeout=10000;
-            request.UserAgent="RoadLoader/1.2.2";
+            request.UserAgent="RoadLoader/1.3.0";
             request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             try{
                 using(cancel.Register(request.Abort))
@@ -104,6 +107,7 @@ partial class Manager {
         throw new IOException(T("无法从 GitHub 下载，请检查网络后重试。","Download failed. Check the connection and retry.")+" "+(last==null?"":last.Message));
     }
     static string InstallListing(Listing mod,byte[] content){
+        Check(mod.Compatible,T("插件接口不兼容，请升级加载器。","Incompatible API. Update the loader."));
         Check(content.Length==mod.size&&Hash(content)==mod.sha256,T("文件校验失败，已取消安装。","Checksum mismatch. Installation cancelled."));
         string tmp=Path.Combine(Home,"download-"+Guid.NewGuid().ToString("N")+".zip");
         try{

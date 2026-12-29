@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1821">
+<meta name="description" content="RoadLoader GDScript 插件开发教程与 API v1 参考。编辑示例脚本，在浏览器中生成可直接导入的 MOD ZIP。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>插件开发 · RoadLoader Hub</title>
+<link rel="icon" href="../assets/logo.png">
+<link rel="stylesheet" href="studio.css?v=130">
+<script src="kit.js?v=130" defer></script>
+<script src="studio.js?v=130" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 15H3V3h12v2"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 8M3 4v7h7"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"/></symbol>
+</svg>
+<a href="#studio" class="skip">跳到插件编辑器</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="https://dengjunhe.github.io/RoadLoaderHub/"><img src="../assets/logo.png" alt="" width="41" height="41">RoadLoader <strong>Hub</strong></a>
+    <nav aria-label="开发导航"><a href="#studio">创建插件</a><a href="#test">实机测试</a><a href="#api">接口参考</a><a href="#publish">打包投稿</a></nav>
+    <a class="upload" href="https://dengjunhe.github.io/RoadLoaderHub/#upload">上传 MOD <svg><use href="#arrow"/></svg></a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="lead">
+    <div class="eyebrow"><i></i> ROADLOADER 1.3.0 <b>/</b> API v1</div>
+    <h1 id="lead">写出你的第一个 <em>MOD</em></h1>
+    <p>选一个模板，改几行 GDScript，在《长途旅行》里试试。</p>
+    <div class="hero-meta"><span>Steam · new-test</span><span>Godot 4.8</span><span>Windows x64</span></div>
+  </section>
+  <noscript><p>开启 JavaScript 可在本页编辑和打包。也可以直接下载下方的示例，解压后用文本编辑器修改。</p></noscript>
+  <section id="studio" aria-labelledby="studio-title">
+    <div class="section-title">
+      <h2 id="studio-title"><b>01</b> 创建插件</h2>
+      <span class="muted">仅在本机打包，不执行或上传代码</span>
+    </div>
+    <div class="studio">
+      <div class="form">
+        <p class="label" id="presets">选择模板</p>
+        <div class="presets" role="group" aria-labelledby="presets">
+          <button type="button" data-t="0" aria-pressed="true">旅途问候</button>
+          <button type="button" data-t="1" aria-pressed="false">坐标面板</button>
+          <button type="button" data-t="2" aria-pressed="false">帧率联动</button>
+        </div>
+        <p class="about" id="about"></p>
+        <div class="fields">
+          <label class="full">插件 ID <small>建议使用 作者名.插件名</small><input maxlength="64" id="modID" autocomplete="off" spellcheck="false" autocapitalize="none" value="demo.hello" placeholder="例如 luna.hello"></label>
+          <label class="full">显示名称<input maxlength="60" id="modName" autocomplete="off" value="旅途问候"></label>
+          <label>作者<input id="author" maxlength="48" placeholder="你的署名" value="Player" autocomplete="off"></label>
+          <label>版本号<input id="version" value="1.0.0" maxlength="20" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <button class="primary" id="build" type="button" disabled><svg><use href="#download"/></svg>下载插件 ZIP</button>
+        <p role="status" id="status" aria-live="polite">首次开发可直接使用默认值，投稿前请换成自己的 ID 和署名。</p>
+      </div>
+      <div class="editor">
+        <div class="tabs" role="group" aria-label="切换文件">
+          <button id="mainTab" aria-pressed="true"><svg><use href="#code"/></svg>main.gd</button>
+          <button id="jsonTab" aria-pressed="false"><span>{ }</span> mod.json</button>
+          <div class="tools">
+            <button id="reset" aria-label="还原当前模板的入口代码" title="还原当前模板的入口代码"><svg><use href="#back"/></svg><span>还原</span></button>
+            <button id="copyCode" title="复制当前文件" aria-label="复制当前文件"><svg><use href="#copy"/></svg><span>复制</span></button>
+          </div>
+        </div>
+        <div class="source">
+          <pre id="numbers" aria-hidden="true">1</pre>
+          <pre id="paint" aria-hidden="true"></pre>
+          <textarea id="editor" maxlength="262144" wrap="off" aria-label="main.gd 入口脚本" spellcheck="false" autocorrect="off" autocapitalize="none" autocomplete="off"></textarea>
+        </div>
+        <div class="statusbar"><span id="mode">GDScript · 可编辑</span><span id="length">UTF-8</span></div>
+      </div>
+    </div>
+    <div class="result"><svg><use href="#key"/></svg><b>预期效果</b><p id="testText">进入单机世界，按 Alt+H。每按一次，问候次数加一。</p></div>
+    <p class="samples">原始示例 ZIP <a href="samples/demo.hello.zip" download>旅途问候</a><a href="samples/demo.position.zip" download>坐标面板</a><a href="samples/demo.fpslink.zip" download>帧率联动</a><a class="sdk-download" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-SDK-v1.zip">下载离线开发套件 <svg><use href="#download"/></svg></a></p>
+    <p class="muted small">可直接编辑 main.gd。mod.json 根据表单自动生成。切换模板会分别保留当前页面里的草稿，关闭或刷新前请下载。</p>
+  </section>
+  <section id="test" aria-labelledby="test-title">
+    <div class="section-title"><h2 id="test-title"><b>02</b> 在游戏里验证</h2><a class="textlink" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.0-win64.zip">下载加载器 1.3.0 <svg><use href="#download"/></svg></a></div>
+    <ol class="steps">
+      <li><h3>安装加载器</h3><p>关闭游戏，备份存档。把加载器完整解压到 <code>TheLongDrive.exe</code> 所在目录，运行 <code>RoadLoader.exe</code>，点击「启用加载器」。</p></li>
+      <li><h3>导入并勾选</h3><p>将上方生成的插件 ZIP 拖入管理器，核对来源，手动勾选。使用帧率联动时还要勾选 <code>road.fps</code>。</p></li>
+      <li><h3>从 Steam 启动</h3><p>按 <kbd>F8</kbd> 查看加载记录。进入单机世界，关闭菜单后试用模板快捷键。管理器「查看日志」可打开 <code>RoadLoader/latest.log</code>。</p></li>
+    </ol>
+    <article class="lesson">
+      <div><h3>下一步，改一句问候</h3>
+        <p>关闭游戏，点管理器内插件行的文件夹按钮。用文本编辑器打开 <code>main.gd</code>，把 <code>greet()</code> 里的提示改成下面这句，保存为 UTF-8。</p>
+        <pre><code>api.notify("欢迎回来，第 %d 次出发！" % count)</code></pre>
+        <p>重启游戏并进入单机世界，按 <kbd>Alt</kbd> + <kbd>H</kbd>。文字会变，次数会延续。只改脚本不必重新导入 ZIP，加载器在游戏启动时读取脚本。</p>
+      </div>
+      <aside>
+        <h3>一个插件，两个入口文件</h3>
+        <pre class="tree"><code>Mods/
+└─ demo.hello/
+   ├─ mod.json
+   └─ main.gd</code></pre>
+        <p>目录名与清单 <code>id</code> 必须一致。<code>mod.json</code> 说明作品信息，<code>main.gd</code> 继承 Node 或其子类，支持无参数创建。</p>
+      </aside>
+    </article>
+  </section>
+  <section id="api" aria-labelledby="api-title">
+    <div class="section-title"><h2 id="api-title"><b>03</b> API v1 接口参考</h2><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/loader/RoadLoader/loader.gd">查看实现 <svg><use href="#arrow"/></svg></a></div>
+    <p class="intro">从 <code>_ready()</code> 开始获取当前插件的接口。此时游戏可能还在主菜单。需要玩家时连接 <code>world_entered</code>，每次进入世界重新取节点。</p>
+    <div class="code-example">
+<pre><code>extends Node
+
+func _ready() -> void:
+    if not has_meta("road_api"):
+        return
+    var api = get_meta("road_api")
+    api.log("入口已就绪")
+    api.world_entered.connect(on_world)
+
+func on_world(_world: Node, player: Node) -> void:
+    get_meta("road_api").notify("当前角色 " + str(player.name))</code></pre>
+    </div>
+    <div class="api-nav"><a href="#life">加载与场景</a><a href="#keys">提示与快捷键</a><a href="#config">文件与配置</a><a href="#deps">插件联动</a></div>
+    <div class="api-group" id="life"><h3>加载与场景</h3>
+      <dl>
+        <dt>api.api_version · api.loader_version</dt><dd>接口主版本为整数 1，加载器版本为字符串。清单声明 <code>"apiVersion": 1</code>。不填时仍沿用旧版加载规则。</dd>
+        <dt>api.mod_id · api.mod_version · api.mod_dir</dt><dd>本插件 ID、版本字符串和绝对目录。每个插件单独获得一个接口实例，构造函数 <code>_init()</code> 执行时还没有元数据。</dd>
+        <dt>api.mods_ready <i>信号</i></dt><dd>本次启动的加载尝试全部结束后触发一次，不带参数。挂载不代表所有插件逻辑都已经运行成功。</dd>
+        <dt>api.world_entered(world, player) <i>信号</i></dt><dd>单机世界与玩家节点可用时触发。场景或玩家换成新实例时会重新通知。连接方法见上方示例，场景对象的字段可能随游戏更新而改变。</dd>
+        <dt>api.world_exited <i>信号</i></dt><dd>离开单机世界或替换玩家节点时触发，不带参数。此时应清理自建 UI、计时器和旧引用。进程退出清理可用 <code>_exit_tree()</code>。</dd>
+        <dt>api.get_world() · api.get_player()</dt><dd>返回当前单机世界节点或玩家节点。主菜单、联机或尚未就绪时返回 <code>null</code>。不要长久保存旧节点。</dd>
+        <dt>api.is_playing() → bool</dt><dd>判断当前是否可处理玩法快捷键。暂停、菜单、输入框、工具箱弹窗或不在单机世界时返回 false。</dd>
+      </dl>
+    </div>
+    <div class="api-group" id="keys"><h3>提示与快捷键</h3>
+      <dl>
+        <dt>api.log(message)</dt><dd>写入带插件 ID 的日志。<kbd>F8</kbd> 只显示最近的几条，详细记录在 <code>RoadLoader/latest.log</code>。避免每帧输出。</dd>
+        <dt>api.notify(message, seconds = 3.0)</dt><dd>在游戏顶部显示短提示并写入日志。时长限定为 0.5 到 10 秒。新消息替换旧提示，F8 面板打开时只记日志。</dd>
+        <dt>api.bind_key(key, handler) → bool</dt><dd>例如 <code>api.bind_key(KEY_MASK_ALT | KEY_H, greet)</code>。传入无参数回调本身，不能写成 <code>greet()</code>。只在可操作时响应首次按下，需要完全匹配修饰键。</dd>
+        <dt>api.unbind_key(key) → bool</dt><dd>只能解绑自己注册的组合键。插件节点退出时自动释放。重复注册、保留键或回调无效时返回 false。<kbd>F8</kbd> 和 <kbd>Esc</kbd> 保留，原生游戏及传统 MOD 的热键仍需手动避开。</dd>
+      </dl>
+    </div>
+    <div class="api-group" id="config"><h3>文件与配置</h3>
+      <dl>
+        <dt>api.file_path(relative) → String</dt><dd>传入 <code>"assets/icon.png"</code> 获取插件内的绝对路径，不检查文件是否存在。用正斜线分隔，绝对路径、空段和上级目录会返回空字符串。</dd>
+        <dt>api.config_path</dt><dd>本插件的配置位置 <code>user://RoadLoader/config/mod_&lt;id&gt;.json</code>。按插件 ID 存储，在单机存档间共享。不要把个人配置装入发布包。</dd>
+        <dt>api.read_config(defaults = {}) → Dictionary</dt><dd>先复制默认字典，再用文件里的同名顶层键覆盖。缺失、损坏或过大时返回默认值。读取 JSON 数字后，可用 <code>int()</code> 或 <code>float()</code> 明确类型。</dd>
+        <dt>api.save_config(data) → bool</dt><dd>写入完整字典。只用字符串键和 JSON 值，深度最多 24 层，UTF-8 编码后不超过 64 KiB。失败返回 false 并记日志。只在设置改变时写入。</dd>
+      </dl>
+    </div>
+    <div class="api-group" id="deps"><h3>插件联动</h3>
+      <dl>
+        <dt>api.get_mod(id) → Node 或 null</dt><dd>返回已挂载的入口节点。可选联动应在 <code>mods_ready</code> 之后检查节点类型和公开方法，不存在时跳过。</dd>
+        <dt>"requires": ["road.fps"]</dt><dd>必需依赖写在 <code>mod.json</code> 中，依赖先加载。需要玩家自行安装并勾选，缺失、循环或未加载时跳过依赖它的插件。按 ID 解析，不比较依赖版本。</dd>
+      </dl>
+      <p>旧版的 <code>get_meta("mod_id")</code>、<code>get_meta("mod_dir")</code> 和 <code>get_parent().note()</code> 仍可使用。1.2.2 及更早版本不识别接口版本，发布时请保留示例里的 <code>has_meta</code> 检查并说明最低版本。</p>
+    </div>
+  </section>
+  <section id="publish" aria-labelledby="publish-title">
+    <div class="section-title"><h2 id="publish-title"><b>04</b> 打包与投稿</h2></div>
+    <ol class="steps publish">
+      <li><h3>换成自己的信息</h3><p>使用唯一小写 ID，例如 <code>luna.hello</code>，不超过 64 位，避开 <code>road.</code> 前缀。填写作者和三段版本号。移植包请保留原作者 <code>author</code>，另填 <code>portedBy</code>。</p></li>
+      <li><h3>打包并复测</h3><p>只压缩插件文件。根目录放 <code>mod.json</code> 和 <code>main.gd</code>，ZIP 最多 8 MiB、512 项，解压后最多 32 MiB。手工增加的资源和依赖也要一起核对。</p></li>
+      <li><h3>提交同一个 ZIP</h3><p>先在网页预检，登录 GitHub 后把同一个 ZIP 附到投稿单正文。附件公开，请先移除个人数据、游戏资源和密钥。审核通过后自动上架。</p></li>
+    </ol>
+    <div class="publish-row"><a class="primary" href="https://dengjunhe.github.io/RoadLoaderHub/#upload">前往投稿 <svg><use href="#arrow"/></svg></a><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/CONTRIBUTING.md">投稿规范</a><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/tree/main/examples">示例源码</a></div>
+    <p class="safety">RoadLoader 是非官方单机开发工具。插件以当前账户权限运行，API 不提供安全隔离。请先阅读来源不明的脚本，确认可信再启用。旧版 Unity DLL 无法直接加载。</p>
+  </section>
+  <section class="faq"><h2>遇到问题</h2>
+    <details><summary>为什么管理器能导入，游戏里却没有反应？</summary><p>导入检查文件结构，GDScript 会在启动游戏时编译。确认已启用加载器、插件和依赖，重启后查看 F8 及 latest.log。若显示脚本无法实例化，请检查 <code>%APPDATA%\TLD\logs\godot.log</code> 的 SCRIPT ERROR、脚本文件名与行号。</p></details>
+    <details><summary>修改代码后，为什么不能再导入同名 ZIP？</summary><p>管理器保护现有目录。开发时可关闭游戏后直接修改插件文件并重启。更换整包先取消勾选、备份并移走旧目录。更新投稿要用原账号、相同 ID 和更高版本号。</p></details>
+    <details><summary>快捷键没有反应，或者提示已占用怎么办？</summary><p>请先进入单机世界，关闭输入框、暂停菜单和工具箱。查看 bind_key 的返回值和日志。若组合键冲突，修改脚本中的按键常量，更新提示文字，重启游戏。</p></details>
+    <details><summary>哪里能学 GDScript？</summary><p>可继续阅读 Godot 官方文档的 <a href="https://docs.godotengine.org/zh-cn/stable/getting_started/step_by_step/scripting_first_script.html">第一个脚本</a>、<a href="https://docs.godotengine.org/zh-cn/stable/getting_started/step_by_step/signals.html">信号</a> 和 <a href="https://docs.godotengine.org/zh-cn/stable/classes/class_inputeventkey.html">键盘事件</a>。模板只使用 RoadLoader 和游戏中的 Godot 运行时。</p></details>
+  </section>
+</main>
+<footer class="wrap"><span>RoadLoader Hub · 开发者指南</span><a href="https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0">Dengjunhe 的 B 站主页</a><a href="#studio">回到编辑器 ↑</a></footer>
+</body>
+</html>

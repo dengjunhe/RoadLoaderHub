@@ -18,18 +18,74 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.2.2-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.3.0-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
-        with zipfile.ZipFile(package) as z:
+        sdk=hub.SITE/'files'/'RoadLoader-SDK-v1.zip'
+        self.assertIn(sdk.name,(hub.SITE/'develop/index.html').read_text('utf8'))
+        self.assertIn(hashlib.sha256(sdk.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
+        with zipfile.ZipFile(package) as z, zipfile.ZipFile(sdk) as kit:
+            self.assertIsNone(kit.testzip())
+            expected={'index.html','README.txt','kit.js','studio.css','studio.js',
+                      'assets/logo.png','assets/desert.webp',
+                      'samples/demo.hello.zip','samples/demo.position.zip','samples/demo.fpslink.zip'}
+            self.assertCountEqual(kit.namelist(),expected)
+            self.assertCountEqual([n[15:] for n in z.namelist() if n.startswith('RoadLoader/SDK/')],expected)
+            self.assertFalse({'override.cfg','RoadLoader/latest.log','RoadLoader/enabled.txt','TheLongDrive.exe'}.intersection(z.namelist()))
             self.assertIsNone(z.testzip())
             self.assertIn('RoadLoader.exe',z.namelist())
             self.assertIn('RoadLoader/src/Hub.cs',z.namelist())
             for name in z.namelist():
                 if name=='RoadLoader.exe':continue
+                if name.startswith('RoadLoader/SDK/'):
+                    rel=name.removeprefix('RoadLoader/SDK/')
+                    self.assertEqual(z.read(name),kit.read(rel))
+                    path=(hub.SITE if rel.startswith('assets/') else hub.SITE/'develop')/rel
+                    raw=path.read_bytes()
+                    if rel in ('index.html','studio.css'):
+                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=130',b'')
+                    self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),raw.replace(b'\r\n',b'\n'),name)
+                    continue
                 path=(hub.ROOT/'examples'/name[5:]) if name.startswith('Mods/') else hub.ROOT/'loader'/name
                 self.assertTrue(path.is_file(),name)
                 self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),path.read_bytes().replace(b'\r\n',b'\n'))
+    def test_sdk_samples(self):
+        for mid in ('demo.hello','demo.position','demo.fpslink'):
+            with self.subTest(mid=mid):
+                m,files=hub.read_zip((hub.SITE/'develop/samples'/(mid+'.zip')).read_bytes())
+                self.assertEqual(m['id'],mid)
+                self.assertEqual(m['author'],'Dengjunhe')
+                self.assertEqual(hub.api_fields(m),{'apiVersion':1})
+                self.assertEqual(m['requires'],['road.fps'] if mid=='demo.fpslink' else [])
+                self.assertEqual(set(files),{'mod.json','main.gd'})
+                for name,data in files.items():
+                    self.assertEqual(data,(hub.ROOT/'examples'/mid/name).read_bytes().replace(b'\r\n',b'\n'))
+    def test_guide_packages(self):
+        for page in ('DEVELOPING.md','CONTRIBUTING.md'):
+            with self.subTest(page=page):
+                md=(hub.ROOT/page).read_text('utf8')
+                def block(lang):
+                    return md.split('```'+lang+'\n',1)[1].split('```',1)[0].encode()
+                m,files=hub.read_zip(hub.archive({'mod.json':block('json'),'main.gd':block('gdscript')}))
+                self.assertEqual(m['id'],'yourname.hello')
+                self.assertEqual(hub.api_fields(m),{'apiVersion':1})
+                self.assertIn(b'get_meta("road_api")',files['main.gd'])
+                self.assertIn(b'KEY_MASK_ALT | KEY_H',files['main.gd'])
+    def test_api_declaration(self):
+        self.assertEqual(hub.api_fields({}),{})
+        meta,files=hub.read_zip(package())
+        def plugin(level):
+            return hub.archive({**files,'mod.json':json.dumps(dict(meta,apiVersion=level)).encode()})
+        for value in (0,2,-1,1.1,None,True,False,'1',{},[1]):
+            with self.subTest(level=value),self.assertRaisesRegex(ValueError,'apiVersion'):
+                hub.read_zip(plugin(value))
+        with tempfile.TemporaryDirectory() as tmp,patch.object(hub,'SITE',Path(tmp)),patch.object(hub,'CATALOG',Path(tmp)/'catalog.json'):
+            (Path(tmp)/'files').mkdir()
+            hub.add(plugin(1),'Example','Hello','其他',20,'driver',1)
+            self.assertEqual(hub.catalog()[0]['apiVersion'],1)
+            row=hub.catalog()[0]
+            normalized=hub.read_zip((Path(tmp)/'files'/row['file']).read_bytes())[0]
+            self.assertEqual(hub.api_fields(normalized),{'apiVersion':1})
     def test_ports(self):
         rows={r['id']:r for r in hub.catalog()}
         for key,author in [('road.multitool','M-'),('road.ai-traffic','runden'),('road.attach-everything','Kuri')]:

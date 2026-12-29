@@ -18,7 +18,7 @@ using Microsoft.Win32;
 [assembly:AssemblyTitle("RoadLoader")]
 [assembly:AssemblyCompany("Dengjunhe")]
 [assembly:AssemblyProduct("RoadLoader")]
-[assembly:AssemblyVersion("1.2.2.0")]
+[assembly:AssemblyVersion("1.3.0.0")]
 
 partial class Manager {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
@@ -35,6 +35,7 @@ partial class Manager {
     public class Manifest {
         public string id,name,version,author,portedBy,sourceUrl,originalVersion;
         public string[] requires;
+        public int? apiVersion;
     }
     static string Credits(string author,string porter) {
         if(String.IsNullOrWhiteSpace(porter))return author;
@@ -56,6 +57,12 @@ partial class Manager {
         var obj=json.DeserializeObject(File.ReadAllText(file,Utf)) as Dictionary<string,object>;
         Check(obj!=null && new[]{"id","name","version"}.All(k=>obj.ContainsKey(k)&&obj[k] is string),"Invalid mod.json");
         var m=new Manifest{id=(string)obj["id"],name=(string)obj["name"],version=(string)obj["version"],requires=new string[0]};
+        if(obj.ContainsKey("apiVersion")){
+            var api=obj["apiVersion"];
+            Check((api is int||api is long||api is decimal||api is double) && Convert.ToDouble(api)==1.0,
+                T("插件接口版本不受支持。本版支持 apiVersion 1。","Unsupported plugin API. Expected apiVersion 1."));
+            m.apiVersion=1;
+        }
         m.author=obj.ContainsKey("author") ? obj["author"] as string : null;
         m.portedBy=OptionalCredit(obj,"portedBy",48);
         if(m.portedBy!=null){
@@ -108,7 +115,7 @@ partial class Manager {
                 (sub.Length==1 && Directory.GetFiles(temp).Length==0?sub[0]:temp);
             var m=ReadMod(path);
             if(expected!=null){
-                Check(m.id==expected.id && m.version==expected.version && m.author==expected.author && m.portedBy==expected.portedBy &&
+                Check(m.id==expected.id && m.version==expected.version && m.apiVersion==expected.apiVersion && m.author==expected.author && m.portedBy==expected.portedBy &&
                       (m.portedBy==null || (m.sourceUrl==expected.sourceUrl && m.originalVersion==expected.originalVersion)) && m.requires.SequenceEqual(expected.requires),
                     T("清单与在线记录不符，已取消安装。","Package metadata mismatch."));
             }

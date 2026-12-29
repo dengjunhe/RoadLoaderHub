@@ -40,14 +40,17 @@ git push origin main
 
 - 更新按同样流程，不能冒用其他投稿人的 ID。默认保留旧版 ZIP 供回退。客户端不会覆盖已安装的旧目录。
 - 下架时从 docs/catalog.json 删除记录，核对反向依赖，删除需停止分发的 ZIP，再运行检查并提交。保留下架工单，接受同名作品前核对原作者。严重问题还需单独处理可访问的原始附件和旧版本。
-- 更新加载器时从解压后的根目录运行 RoadLoader/src/build.ps1 和 python RoadLoader/src/package.py。将生成的安装包复制到 docs/files，同步 loader/ 中的源码副本、页面链接、版本号和校验文件，然后更新 GitHub Release。不要把游戏本体、override.cfg、个人配置或密钥放入仓库。
+- 审核使用接口的作品时核对 `apiVersion`。API v1 对应数字 `1`，缺少该字段时兼容早期插件。检查入口是否处理旧加载器、菜单、缺失依赖和切换场景。移植作品须保留原作者，另外标明移植者。
+- 更新开发模板时先修改 `docs/develop/kit.js`，在仓库根目录运行 `node tools/sdk.mjs --write` 同步 `examples/demo.*` 与 `docs/develop/samples`。保持引用的素材、脚本版本和离线打包清单一致。测试网页和离线版能生成同一个 ZIP，再到独立的游戏副本中验证。
+- 更新加载器时按 [构建说明](loader/README.md) 从仓库源码构建，把加载器和独立开发套件两个 ZIP 复制到 `docs/files`，同步页面链接、版本号和 `RELEASE.md` 中的 SHA-256。运行下列测试后再更新 GitHub Release。不要把游戏本体、override.cfg、个人配置或密钥放入仓库。
 
 ## 本地检查
 
 ```powershell
 python -m unittest discover -s tests
 python tools/hub.py check
-node --test tests/site.test.mjs
+node tools/sdk.mjs
+node --test tests/site.test.mjs tests/sdk.test.mjs
 python -m http.server 8080 --directory docs --bind 127.0.0.1
 ```
 
