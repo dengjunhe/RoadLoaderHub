@@ -1,36 +1,29 @@
-# RoadLoader 1.3.0 · 插件 API v1 与中文开发套件
+# RoadLoader 1.3.1 · 100 MB MOD 支持
 
-[打开插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [查阅 API](https://dengjunhe.github.io/RoadLoaderHub/develop/#api) · [从零编写插件](https://github.com/dengjunhe/RoadLoaderHub/blob/main/DEVELOPING.md) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload)
+[浏览 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [插件开发](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [投稿说明](https://github.com/dengjunhe/RoadLoaderHub/blob/main/CONTRIBUTING.md)
 
-## 第一次写插件
+## 文件大小与投稿
 
-1. 在管理器点「开发插件」，选「旅途问候」，填写 ID 和作者，修改 `greet()` 中的问候语。
-2. 点「下载插件 ZIP」，把生成的文件拖进管理器。检查来源并手动勾选后，从 Steam 启动游戏。
-3. 进入单机世界，关闭菜单，按 **Alt+H** 看提示。再按一次，问候次数会增加。按 **F8** 可查看最近的加载记录。
+网页投稿和管理器导入支持最大 **100 MB** 的 MOD ZIP，按 100 MiB（104,857,600 字节）计。解压后不得超过 256 MiB。网上投稿最多 512 项，本地导入最多 4096 项。
 
-也可以直接导入 [旅途问候](https://dengjunhe.github.io/RoadLoaderHub/develop/samples/demo.hello.zip)、[坐标面板](https://dengjunhe.github.io/RoadLoaderHub/develop/samples/demo.position.zip)（Alt+P）或 [帧率联动](https://dengjunhe.github.io/RoadLoaderHub/develop/samples/demo.fpslink.zip)（Alt+L，需同时勾选 `road.fps`）。
+- **25 MB 以内**，网页预检后将同一个 ZIP 拖进 GitHub 投稿单，待附件上传完再提交。
+- **超过 25 MB**，将 ZIP 上传至自己的公开 GitHub Release，在投稿页填写该文件的下载链接。网页会将链接和校验值写进投稿单。[GitHub 的附件限制](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
 
-## 新接口
+维护者审核后，玩家从 RoadLoaderHub 下载核准的 ZIP。管理器显示进度，检查大小、SHA-256 和清单。若 GitHub Release 下载失败且域名只指向回环地址，管理器会使用本机配置的 DNS 重试，仍验证原域名的 HTTPS 证书。新 MOD 默认关闭。旧版加载器仍能浏览适合其下载限制的目录，完整目录请使用 1.3.1 或更新版本。
 
-- 在入口的 `_ready()` 中通过 `get_meta("road_api")` 获取专属接口。支持加载完成、进入和离开世界的信号，单机玩家查询、组合键、日志、屏幕提示、按插件 ID 保存的 JSON 配置以及插件间联动。
-- 新插件在 `mod.json` 中声明 `"apiVersion": 1`。未声明该字段的旧插件仍可使用。投稿预检、目录和安装流程会核对接口版本。
-- 单机实测覆盖三个模板、自定义中文 ZIP、保存后读档及 [上个版本的三款玩法移植](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.2.2)。新模板单独提供，不会自动启用。
+## 安装或升级
 
-## 下载与升级
+关闭游戏和管理器，备份存档与自行修改的示例，完整解压 `RoadLoader-1.3.1-win64.zip` 到 `TheLongDrive.exe` 所在目录。升级保留 `override.cfg`、`RoadLoader/enabled.txt` 和已有 MOD。首次安装请运行 `RoadLoader.exe` 并点击「启用加载器」。
 
-**玩家和开发者** 下载 `RoadLoader-1.3.0-win64.zip`，其中已包含离线教程、编辑器和模板。适用于 Windows x64、Steam **new-test** 分支。本次测试版本为 Build 27709497，Godot 4.8。
+插件接口仍为 API v1，旧插件无需修改。加载器已含离线开发套件。只看教程也可以单独下载 `RoadLoader-SDK-v1.zip`，解压后打开 `index.html`。
 
-关闭游戏和管理器，备份存档和改过的示例，将安装包完整解压到 `TheLongDrive.exe` 所在目录。升级保留 `override.cfg`、`RoadLoader/enabled.txt` 和已有 MOD。首次使用请运行 `RoadLoader.exe` 并点击「启用加载器」。
+适用于 Windows x64 的 Steam **new-test** 分支，Godot 4.8。非官方工具，安装包未签名。只启用可信代码，建议在单人模式测试。联机兼容性未经验证。
 
-**仅需教程** 可单独下载 `RoadLoader-SDK-v1.zip`，完整解压后打开 `index.html`。请导入编辑器生成的 ZIP 或 `samples` 内的单个插件，整个开发套件不能作为 MOD 导入。
+## SHA-256
 
-本项目为非官方工具，安装包未签名。脚本和游戏使用相同账户权限，请仅启用可信代码。未验证联机兼容性，旧版 Unity DLL 不适用。
-
-## 文件校验
-
-| 文件 | SHA-256 |
+| 文件 | 校验值 |
 | --- | --- |
-| RoadLoader-1.3.0-win64.zip | `bead192d83d4894e31c91533f744aadfdc0c7f9d19b388f1f29f7baa8c340a8e` |
-| RoadLoader-SDK-v1.zip | `110d8ce0393dde115984064f31192f2a8f2df5a370023ec51234035ff6d1ca4c` |
+| RoadLoader-1.3.1-win64.zip | `39c2709fb889217af9fcc616929ed92dc32010d5647c20f452dc49dbba008d24` |
+| RoadLoader-SDK-v1.zip | `72224ec973fc88d181f98115fec6326f5a7c55812d8a9d52f42904461c9d1333` |
 
 加载器作者 [Dengjunhe · B 站主页](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0)

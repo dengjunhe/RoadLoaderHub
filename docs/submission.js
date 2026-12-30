@@ -1,10 +1,23 @@
-// Keep the issue body readable on GitHub and compatible with the review console.
-export function submissionDraft(mod,category,description){
+// GitHub caps normal issue attachments at 25 MB. Large files use a public release.
+export const ISSUE_LIMIT=25_000_000
+export function releaseZip(url){
+  if(typeof url!=='string'||url.length>1500)return false
+  const m=/^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([A-Za-z0-9_.-]{1,100})\/releases\/download\/([^/\\?#\s<>()\[\]"]+)\/([^/\\?#\s<>()\[\]"]+)$/.exec(url)
+  if(!m||['.','..'].includes(m[2])||url!==m[0])return false
+  try{
+    const segments=m.slice(3).map(s=>decodeURIComponent(s))
+    return segments.every(s=>s.length<=255 && s.trim()===s && s!=='.' && s!=='..' &&
+      !/[\\/:?#%\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(s))
+      && /\.zip$/i.test(segments[1])
+  }catch{return false}
+}
+export function submissionDraft(mod,category,description,release=''){
+  if(release&&!releaseZip(release))throw Error('请填写公开的 GitHub Release ZIP 下载链接。')
   const plain=s=>s.replace(/[@<>\[\]`]/g,' ')
   const title='[MOD] '+plain(mod.name)+' v'+mod.version
   const body=[
-    '请把已检查的 ZIP 拖到下一行，等 GitHub 生成附件链接后再提交。请保留下方信息。',
-    '', '',
+    ...(release?['已在 GitHub Release 公开提供此 ZIP。请保留下方信息。','',release,'']:
+      ['请把已检查的 ZIP 拖到下一行，等 GitHub 生成附件链接后再提交。请保留下方信息。','','']),
     'MOD ID: '+mod.id,
     '版本: '+mod.version,
     '作者: '+plain(mod.author),

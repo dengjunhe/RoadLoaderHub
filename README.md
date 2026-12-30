@@ -1,6 +1,6 @@
 # RoadLoader Hub · 长途旅行 MOD 仓库
 
-[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.0-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
+[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.1-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
 
 ![RoadLoader 公路主题](docs/assets/desert.webp)
 
@@ -8,7 +8,7 @@
 
 ## 开始使用
 
-1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.3.0](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.0)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
+1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.3.1](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.1)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
 2. 运行 RoadLoader.exe，点击「启用加载器」。从「在线仓库」下载安装，或把本站下载的 MOD ZIP 拖进管理器。
 3. 确认来源可信后，勾选 MOD 和需要的依赖。下次从 Steam 启动时生效，游戏中按 **F8** 查看加载状态。
 
@@ -16,7 +16,7 @@ MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件�
 
 ## 写出第一个插件
 
-打开 [中文教程和插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)，或在 RoadLoader 1.3.0 中点「开发插件」。选「旅途问候」，填写你的 ID 和作者名，修改 `greet()` 里的问候语，点击「下载插件 ZIP」。把生成的 ZIP 拖进管理器，勾选后重启游戏。进入单机世界，按 **Alt+H** 查看自己的提示。
+打开 [中文教程和插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)，或在 RoadLoader 1.3.1 中点「开发插件」。选「旅途问候」，填写你的 ID 和作者名，修改 `greet()` 里的问候语，点击「下载插件 ZIP」。把生成的 ZIP 拖进管理器，勾选后重启游戏。进入单机世界，按 **Alt+H** 查看自己的提示。
 
 | 模板源码 | 学习内容 | 直接试用 |
 | --- | --- | --- |
@@ -48,13 +48,15 @@ MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件�
 
 ## 分享作品
 
-[打开上传页](https://dengjunhe.github.io/RoadLoaderHub/#upload)，选 ZIP 检查格式，填写分类和简介。登录 GitHub 后，**将同一 ZIP 附到自动生成的 Issue 正文中**，等待附件上传完成再提交。单独选择文件只会在浏览器里检查，不会自动发布。
+[打开上传页](https://dengjunhe.github.io/RoadLoaderHub/#upload)，选择一个不超过 **100 MB** 的 ZIP，在浏览器里检查格式，填写分类和简介。25 MB 以内可直接将同一 ZIP 拖入 GitHub 投稿单。更大的文件请先发布到自己的公开 GitHub Release，在上传页粘贴对应 ZIP 的下载链接。详细步骤见 [投稿指南](CONTRIBUTING.md)。
+
+压缩包按 100 MiB（104,857,600 字节）计，解压后上限 256 MiB。请使用 RoadLoader 1.3.1 或更高版本获取完整目录。旧版仍能浏览兼容的作品。
 
 投稿内容和附件公开。请勿放入凭据、私人文件或无权分发的资源。仓库维护者审核后才会更新下载列表。不要直接运行待审附件。
 
 - [投稿指南](CONTRIBUTING.md)
 - [审核、更新、下架与本地测试](MAINTAINERS.md)
-- [JSON 目录](https://dengjunhe.github.io/RoadLoaderHub/catalog.json)
+- [完整 JSON 目录](https://dengjunhe.github.io/RoadLoaderHub/catalog-v2.json) · [旧版兼容目录](https://dengjunhe.github.io/RoadLoaderHub/catalog.json)
 - [加载器源码与构建脚本](loader/)
 - [提交问题或报告不当内容](https://github.com/dengjunhe/RoadLoaderHub/issues/new)
 

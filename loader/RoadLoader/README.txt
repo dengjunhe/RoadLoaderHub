@@ -1,4 +1,4 @@
-﻿RoadLoader 1.3.0  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.3.1  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
@@ -7,7 +7,9 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
 点击「在线仓库」可搜索并下载安装。管理器仅在你打开仓库或点击下载时请求目录和文件。
 下载经过 SHA-256 和包内清单校验，新安装的 MOD 默认关闭。校验只能确认文件与目录一致，
 不能证明脚本安全。同名目录不会覆盖。升级 MOD 前先停用、备份并移走旧目录。
-「上传 MOD」会打开网页。选择 ZIP 预检，用 GitHub 账号将同一文件附到投稿单后提交。
+「上传 MOD」会打开网页。ZIP 上限为 100 MB（100 MiB，即 104,857,600 字节）。
+25 MB 以内可附在 GitHub 投稿单中。超过 25 MB 时，上传到自己的公开 GitHub Release，
+把 ZIP 下载链接粘贴到投稿页。网页会生成带链接和校验值的投稿单。
 投稿附件公开可见，上架前由维护者人工审核。联网失败仍可在管理器导入本地 ZIP。
 
 单机玩法移植（从在线仓库单独下载，默认关闭）
@@ -16,7 +18,7 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
 • Attach EVERYTHING，原作者 Kuri，移植者：Dengjunhe。Alt+K 固定或解除，Alt+Shift+K 撤销。
 这些是适配 new-test 的非官方玩法移植，功能与原版有差异。完整说明见各 MOD 目录的 README.md。
 
-从 1.0 至 1.2.2 升级
+从 1.0 至 1.3.0 升级
 关闭管理器和游戏，备份改动过的示例 MOD，然后将新版解压到原目录，覆盖同名文件。
 保留现有的 override.cfg 和 RoadLoader/enabled.txt，不需要重新勾选。
 原先由管理器写入的配置首行仍保留「; RoadLoader 1.0」作为兼容标记。
@@ -43,7 +45,8 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
    F7 切换帧率显示，F8 切换加载状态（最近最多 14 条状态信息）。所有勾选在下次启动时生效。
 5. 将其他 RoadLoader 格式的 ZIP 拖进窗口，或点击「导入 ZIP」，然后勾选。
    ZIP 根目录或唯一一层子目录下须有 mod.json 和 main.gd。每包一个 MOD，
-   最多 4096 项，解压后最多 256 MiB。新导入的 MOD 默认停用。
+   压缩包最多 100 MiB，解压后最多 256 MiB。本地导入最多 4096 项，投稿最多 512 项。
+   在线仓库中的大包从 RoadLoaderHub 的 GitHub Release 下载。新导入的 MOD 默认停用。
    手动安装时放在 Mods/<id>/，点击刷新。请先取消勾选再移走或替换旧目录，
    以免同一 ID 的新文件沿用原有勾选。管理器不会覆盖同名 MOD。
 6. 缺少依赖时另行安装并勾选对应 ID。循环依赖需要作者修改。管理器不下载依赖。
@@ -103,7 +106,8 @@ English
 
 Browse the online Mod Hub to search and install catalog ZIPs. Hash and manifest
 checks verify consistency only. Review code before enabling. Submit via the website,
-attaching the same ZIP to the public GitHub issue. Releases require manual review.
+attaching the same ZIP to the public GitHub issue for files up to 25 MB. For larger files,
+use a public GitHub Release download link. Releases require manual review.
 
 To upgrade, close the game and manager. Back up customized sample files, then
 extract the new package over the previous version. Keep override.cfg and enabled.txt.
@@ -127,7 +131,8 @@ Close the game. Extract everything beside TheLongDrive.exe. Run RoadLoader.exe
 F7 toggles the sample FPS counter. F8 shows recent loader messages.
 Drag a ZIP onto the manager or use Import ZIP, then check the new mod.
 Changes apply on next launch. ZIPs need mod.json and main.gd at the root or inside
-a single folder. Limits are 4096 entries and 256 MiB unpacked. No overwrites.
+a single folder. Up to 100 MiB per ZIP and 256 MiB unpacked. Local imports allow 4096
+entries, community submissions 512. Existing folders are never overwritten.
 For manual installs use Mods/<id>/ and Refresh. Uncheck before removing or replacing.
 Install and check required IDs separately. Missing or cyclic dependencies are skipped.
 

@@ -9,9 +9,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>插件开发 · RoadLoader Hub</title>
 <link rel="icon" href="../assets/logo.png">
-<link rel="stylesheet" href="studio.css?v=130">
-<script src="kit.js?v=130" defer></script>
-<script src="studio.js?v=130" defer></script>
+<link rel="stylesheet" href="studio.css?v=131">
+<script src="kit.js?v=131" defer></script>
+<script src="studio.js?v=131" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -32,7 +32,7 @@
 </header>
 <main class="wrap">
   <section class="hero" aria-labelledby="lead">
-    <div class="eyebrow"><i></i> ROADLOADER 1.3.0 <b>/</b> API v1</div>
+    <div class="eyebrow"><i></i> ROADLOADER 1.3.1 <b>/</b> API v1</div>
     <h1 id="lead">写出你的第一个 <em>MOD</em></h1>
     <p>选一个模板，改几行 GDScript，在《长途旅行》里试试。</p>
     <div class="hero-meta"><span>Steam · new-test</span><span>Godot 4.8</span><span>Windows x64</span></div>
@@ -83,7 +83,7 @@
     <p class="muted small">可直接编辑 main.gd。mod.json 根据表单自动生成。切换模板会分别保留当前页面里的草稿，关闭或刷新前请下载。</p>
   </section>
   <section id="test" aria-labelledby="test-title">
-    <div class="section-title"><h2 id="test-title"><b>02</b> 在游戏里验证</h2><a class="textlink" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.0-win64.zip">下载加载器 1.3.0 <svg><use href="#download"/></svg></a></div>
+    <div class="section-title"><h2 id="test-title"><b>02</b> 在游戏里验证</h2><a class="textlink" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.1-win64.zip">下载加载器 1.3.1 <svg><use href="#download"/></svg></a></div>
     <ol class="steps">
       <li><h3>安装加载器</h3><p>关闭游戏，备份存档。把加载器完整解压到 <code>TheLongDrive.exe</code> 所在目录，运行 <code>RoadLoader.exe</code>，点击「启用加载器」。</p></li>
       <li><h3>导入并勾选</h3><p>将上方生成的插件 ZIP 拖入管理器，核对来源，手动勾选。使用帧率联动时还要勾选 <code>road.fps</code>。</p></li>
@@ -161,8 +161,8 @@ func on_world(_world: Node, player: Node) -> void:
     <div class="section-title"><h2 id="publish-title"><b>04</b> 打包与投稿</h2></div>
     <ol class="steps publish">
       <li><h3>换成自己的信息</h3><p>使用唯一小写 ID，例如 <code>luna.hello</code>，不超过 64 位，避开 <code>road.</code> 前缀。填写作者和三段版本号。移植包请保留原作者 <code>author</code>，另填 <code>portedBy</code>。</p></li>
-      <li><h3>打包并复测</h3><p>只压缩插件文件。根目录放 <code>mod.json</code> 和 <code>main.gd</code>，ZIP 最多 8 MiB、512 项，解压后最多 32 MiB。手工增加的资源和依赖也要一起核对。</p></li>
-      <li><h3>提交同一个 ZIP</h3><p>先在网页预检，登录 GitHub 后把同一个 ZIP 附到投稿单正文。附件公开，请先移除个人数据、游戏资源和密钥。审核通过后自动上架。</p></li>
+      <li><h3>打包并复测</h3><p>只压缩插件文件。根目录放 <code>mod.json</code> 和 <code>main.gd</code>，ZIP 最大 100 MB（100 MiB）、最多 512 项，解压后最多 256 MiB。手工增加的资源和依赖也要一起核对。</p></li>
+      <li><h3>提交同一个 ZIP</h3><p>在网页预检。25 MB 以内可以把同一 ZIP 拖进 GitHub 投稿单。超过 25 MB 时，在自己的公开仓库创建 Release，上传 ZIP，将该文件的下载链接填入投稿页。审核通过后自动上架。</p></li>
     </ol>
     <div class="publish-row"><a class="primary" href="https://dengjunhe.github.io/RoadLoaderHub/#upload">前往投稿 <svg><use href="#arrow"/></svg></a><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/CONTRIBUTING.md">投稿规范</a><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/tree/main/examples">示例源码</a></div>
     <p class="safety">RoadLoader 是非官方单机开发工具。插件以当前账户权限运行，API 不提供安全隔离。请先阅读来源不明的脚本，确认可信再启用。旧版 Unity DLL 无法直接加载。</p>

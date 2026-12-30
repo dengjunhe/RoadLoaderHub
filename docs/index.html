@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#0c151d">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="site.css?v=130">
+<link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="site.css?v=131">
 <title>长途旅行 MOD 仓库 · RoadLoader Hub</title>
-<script type="module" src="site.js?v=130"></script>
+<script type="module" src="site.js?v=131"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -38,7 +38,7 @@
 <h1>长途旅行 <em>MOD</em> 仓库</h1>
 <p>为 Steam <strong>new-test</strong> 分支打造的玩家社区</p>
 <div class="hero-links">
-<a class="button primary" href="files/RoadLoader-1.3.0-win64.zip" download><svg><use href="#down"/></svg>下载 RoadLoader <small>v1.3.0</small></a>
+<a class="button primary" href="files/RoadLoader-1.3.1-win64.zip" download><svg><use href="#down"/></svg>下载 RoadLoader <small>v1.3.1</small></a>
 <a class="help" href="#guide"><svg><use href="#book"/></svg>安装指南</a>
 </div>
 </div></section>
@@ -55,7 +55,7 @@
 </main>
 <dialog id="guide" aria-labelledby="guide-title"><div class="dialog-body">
 <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
-<div class="kicker">ROADLOADER 1.3.0</div><h2 id="guide-title">安装指南</h2>
+<div class="kicker">ROADLOADER 1.3.1</div><h2 id="guide-title">安装指南</h2>
 <p>适用 Windows x64、Steam 的 <b>new-test</b> 分支和 Godot 4.8。旧版 Unity 的 DLL 与 BepInEx 插件不兼容。</p>
 <ol class="steps">
 <li><b>解压加载器</b><p>关闭游戏，先备份存档。在 Steam 库右击游戏，选择「管理」中的「浏览本地文件」。将完整安装包解压到这里，让 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。</p></li>
@@ -63,29 +63,35 @@
 <li><b>检查来源，打开开关</b><p>勾选所需 MOD 和依赖，再从 Steam 启动游戏。按 F8 查看加载状态。遇到问题可以先关闭游戏，在管理器里停用加载器。</p></li>
 </ol>
 <p class="warning">脚本可以使用你的账户权限。仅启用可信内容，建议先在单人模式测试。联机兼容性未经验证。</p>
-<div class="bottom"><a href="files/RoadLoader-1.3.0-win64.zip" download class="button hot"><svg><use href="#down"/></svg>下载加载器</a><a class="subtle" href="https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.0" target="_blank" rel="noopener">版本说明</a></div>
+<div class="bottom"><a href="files/RoadLoader-1.3.1-win64.zip" download class="button hot"><svg><use href="#down"/></svg>下载加载器</a><a class="subtle" href="https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.1" target="_blank" rel="noopener">版本说明</a></div>
 </div></dialog>
 <dialog id="upload" aria-labelledby="upload-title"><div class="dialog-body">
 <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
 <div class="kicker">ROADLOADER HUB</div><h2 id="upload-title">上传 MOD</h2>
-<p>先在本机检查压缩包，再将同一个 ZIP 拖进 GitHub 投稿单正文并提交。附件会公开。审核通过后，作品会自动出现在本站和加载器的在线仓库。</p>
+<p>先在本机检查 ZIP。25 MB 以内可以直接附在 GitHub 投稿单上，更大的文件请提供公开的 GitHub Release 下载链接。审核通过后自动上架。</p>
 <label class="drop" id="drop"><input type="file" id="file" accept=".zip,application/zip"><svg><use href="#zip"/></svg>
-<b id="fileName">选择或拖入 MOD 压缩包</b><span>ZIP · 最大 8 MiB · 每包一个 MOD</span></label>
+<b id="fileName">选择或拖入 MOD 压缩包</b><span>ZIP · 最大 100 MB · 每包一个 MOD</span></label>
 <div id="validation" aria-live="polite"></div>
 <form id="submission" hidden>
+<div id="delivery" class="delivery" hidden>
+  <strong id="bigTitle">大文件投稿</strong>
+  <p>在自己的公开仓库<a class="subtle" href="https://docs.github.com/zh/repositories/releasing-projects-on-github/managing-releases-in-a-repository" target="_blank" rel="noopener noreferrer">创建 Release</a>，上传刚才检查的 ZIP，发布后复制 Assets 中该文件的下载链接。</p>
+  <label>GitHub Release 下载链接<input id="releaseUrl" type="url" inputmode="url" spellcheck="false" autocomplete="off" maxlength="1500" placeholder="https://github.com/作者/仓库/releases/download/v1.0/mod.zip"></label>
+  <div id="linkCheck" role="status"></div>
+</div>
 <label>分类<select id="group" required><option>界面显示</option><option>实用工具</option><option>辅助功能</option><option>车辆</option><option>地图</option><option>其他</option></select></label>
 <label>功能简介<textarea id="description" maxlength="120" required placeholder="说明功能、快捷键和使用方式"></textarea></label>
 <label class="accept"><input type="checkbox" required id="confirm">我有权公开分发这些文件，包内没有游戏本体、私人数据或恶意代码。</label>
-<button type="submit" class="button hot"><svg><use href="#git"/></svg>前往 GitHub 附件投稿</button>
-<p class="small">每份投稿只附一个 ZIP，保留校验值和授权声明。请等附件上传完再点 Create。更新作品请使用原账号和更高版本号。</p>
-<div id="backup" hidden><p>若登录后内容丢失，请复制下方正文，再<button id="again" type="button">重新打开投稿单</button>，粘贴正文并补上附件。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea></div>
+<button type="submit" class="button hot"><svg><use href="#git"/></svg><span id="submitLabel">前往 GitHub 附件投稿</span></button>
+<p class="small" id="submitTip">请等 ZIP 附件上传完再点 Create。保留校验值和授权声明。</p>
+<div id="backup" hidden><p>若登录后内容丢失，请复制下方正文，再<button id="again" type="button">重新打开投稿单</button>，粘贴正文并核对文件或下载链接。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea></div>
 </form>
 <p class="small">第一次写插件？<a class="subtle" href="develop/">打开中文教程和 ZIP 模板生成器</a></p>
 <details><summary>打包要求和示例</summary><p>压缩包根目录或唯一一层子目录包含 <code>main.gd</code> 和 <code>mod.json</code>。入口继承 Node，支持无参数构造。示例清单如下。</p>
 <pre>{"id":"yourname.hello","name":"Hello",
  "version":"1.0.0","author":"YourName",
  "requires":[]}</pre>
-<p>使用 UTF-8、三段数字版本号和唯一的小写 ID。最多 512 项，展开后最多 32 MiB。仅接受脚本、配置、说明及常用资源文件。<a href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">查看投稿规范</a></p>
+<p>使用 UTF-8、三段数字版本号和唯一的小写 ID。压缩包上限为 100 MiB（104,857,600 字节），最多 512 项，展开后最多 256 MiB。仅接受脚本、配置、说明及常用资源文件。<a href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">查看投稿规范</a></p>
 </details>
 <a class="subtle" href="https://github.com/dengjunhe/RoadLoaderHub/issues" target="_blank" rel="noopener">查看 GitHub 投稿记录</a>
 </div></dialog>

@@ -1,6 +1,6 @@
 extends Node
 
-const VERSION := "1.3.0"
+const VERSION := "1.3.1"
 const API_VERSION := 1
 
 # Each entry receives its own context before it enters the scene tree.

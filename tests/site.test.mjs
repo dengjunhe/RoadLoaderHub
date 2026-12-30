@@ -2,13 +2,20 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
-import {checkZip,validCredits} from '../docs/check.js'
+import {checkZip,validCredits,MAX_ZIP,MAX_EXPANDED} from '../docs/check.js'
 const files=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
-const mods=JSON.parse(files('catalog.json'))
+import {submissionDraft,releaseZip,ISSUE_LIMIT} from '../docs/submission.js'
+const mods=JSON.parse(files('catalog-v2.json'))
 const mock=extra=>new File([execFileSync(process.platform==='win32'?'python':'python3',['-c',
   'import sys;sys.path.insert(0,"tools");import hub,json;sys.stdout.buffer.write(hub.archive({"main.gd":b"extends Node","mod.json":json.dumps(dict(id="test.one",version="1.0.0",name="Test",author="Player")).encode()'+extra+'}))'])],'test.zip')
 test('Catalog, hashes and archive compatibility',async()=>{
  for(const m of mods){
+   if(m.releaseTag){
+     assert.equal(m.releaseTag,'mods-'+Math.ceil(m.issue/100))
+     assert.ok(m.size>8*1024*1024&&m.size<=MAX_ZIP)
+     assert.ok(files('assets/'+m.cover+'.webp').length)
+     continue
+   }
    const file=new File([files('files/'+m.file)],m.file)
    const data=await checkZip(file)
    assert.equal(data.hash,m.sha256)
@@ -27,12 +34,30 @@ test('Only allow supported source pages and readable port credits',()=>{
 })
 test('Reject over-limit ZIP, invalid paths, binary files and corrupted archives',async()=>{
  await assert.rejects(checkZip(new File(['no'],'a.zip')))
- await assert.rejects(checkZip(new File([new Uint8Array(8388609)],'a.zip')))
+ assert.equal(MAX_ZIP,104857600)
+ assert.equal(MAX_EXPANDED,268435456)
+ await assert.rejects(checkZip({name:'x.zip',size:MAX_ZIP+1,arrayBuffer(){assert.fail('read oversized file')}}),/100 MB/)
+ await assert.rejects(checkZip({name:'x.zip',size:MAX_ZIP,arrayBuffer(){throw Error('Reading ZIP')}}),/Reading ZIP/)
  for(const extra of [',"../out.gd":b"x"',',"a.exe":b"x"',',"m.dll":b"x"',',"MAIN.gd":b"bad"',',"x.png":b"MZ"']){
    await assert.rejects(checkZip(mock(extra)))
  }
  const buf=files('files/'+mods[0].file);buf[56]^=1
  await assert.rejects(checkZip(new File([buf],'x.zip')))
+})
+test('Large submissions require a direct public GitHub Release ZIP with a stable path',()=>{
+ assert.equal(ISSUE_LIMIT,25_000_000)
+ const link='https://github.com/Road-Team/demo/releases/download/v1.2.3/hello.zip'
+ assert.ok(releaseZip(link))
+ assert.ok(releaseZip(link.replace('hello.zip','%E4%B8%AD%E6%96%87.ZIP')))
+ const m={id:'demo.world',version:'1.2.3',author:'Tester',name:'Hello',requires:[],hash:'a'.repeat(64)}
+ const draft=submissionDraft(m,'界面显示','test',link)
+ assert.ok(draft.body.includes(link)&&draft.body.includes(m.hash))
+ assert.ok(!draft.body.includes('拖到下一行'))
+ for(const bad of [link+'?v=12',link+'#x',link+'x',link.replace('github.com','github.com.example'),link.replace('/v1.2.3/','/../'),
+    link.replace('https:','http:'),link.replace('hello','a%2Fb'),link.replace('hello','xx%00xx'),link.replace('hello','test%5Cdir')]){
+   assert.equal(releaseZip(bad),false)
+   assert.throws(()=>submissionDraft(m,'界面显示','test',bad))
+ }
 })
 test('Search, filtering, bookmarking, details and submission draft without network',async()=>{
  const nodes=new Map()
@@ -45,10 +70,20 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  globalThis.document={getElementById:get,querySelectorAll:()=>[],querySelector:get}
  globalThis.window={addEventListener:(k,fn)=>events[k]=fn,open:u=>{draft=new URL(u)}}
  globalThis.location={hash:''};globalThis.localStorage={getItem(){},setItem(){}}
- globalThis.fetch=async()=>({ok:true,json:async()=>mods})
+ const big={...mods.find(m=>m.id==='road.fps'),id:'large.file',file:'large.file-1.0.0.zip',
+   version:'1.0.0',issue:101,releaseTag:'mods-2',title:'Large file',size:MAX_ZIP}
+ globalThis.fetch=async url=>{
+   assert.equal(url,'./catalog-v2.json')
+   return {ok:true,json:async()=>[...mods,big]}
+ }
  await import('../docs/site.js')
  await new Promise(r=>setImmediate(r))
  assert.match(get('cards').innerHTML,/road.clock/)
+ const direct='https://github.com/dengjunhe/RoadLoaderHub/releases/download/mods-2/large.file-1.0.0.zip'
+ assert.ok(get('cards').innerHTML.includes(direct))
+ location.hash='#mod/large.file';events.hashchange()
+ assert.ok(get('info').innerHTML.includes(direct))
+ assert.ok(get('info').innerHTML.includes('100.0 MiB'))
  for(const [id,author] of [['road.multitool','M-'],['road.ai-traffic','runden'],['road.attach-everything','Kuri']]){
    get('q').value=id;get('q').oninput()
    assert.ok(get('cards').innerHTML.includes('原作者：'+author))

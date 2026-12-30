@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Threading;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -18,7 +19,7 @@ using Microsoft.Win32;
 [assembly:AssemblyTitle("RoadLoader")]
 [assembly:AssemblyCompany("Dengjunhe")]
 [assembly:AssemblyProduct("RoadLoader")]
-[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyVersion("1.3.1.0")]
 
 partial class Manager {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
@@ -84,6 +85,12 @@ partial class Manager {
             !Regex.IsMatch(s,@"^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\.|$)",RegexOptions.IgnoreCase),"Invalid ZIP path");
     }
     static string Import(string file,Listing expected=null){
+        return ImportChecked(file,expected,CancellationToken.None);
+    }
+    static string ImportChecked(string file,Listing expected,CancellationToken cancel){
+        cancel.ThrowIfCancellationRequested();
+        var length=new FileInfo(file).Length;
+        Check(length>0&&length<=MaxPackage,T("请选择不超过 100 MB（100 MiB）的 ZIP。","Choose a ZIP up to 100 MiB."));
         Directory.CreateDirectory(Mods);
         string temp=Path.Combine(Home,"import-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
@@ -92,10 +99,12 @@ partial class Manager {
                 Check(z.Entries.Count<=4096,"Too many entries");
                 long left=256L*1024*1024;
                 foreach(var e in z.Entries){
+                    cancel.ThrowIfCancellationRequested();
                     var name=e.FullName.Replace('\\','/');
                     bool dir=name.EndsWith("/");
                     foreach(string part in name.TrimEnd('/').Split('/')) SafePart(part);
                     if(dir)continue;
+                    Check(e.Length<=left,T("ZIP 解压后不能超过 256 MiB。","ZIP exceeds 256 MiB when unpacked."));
                     var target=Path.GetFullPath(Path.Combine(temp,name));
                     Check(target.StartsWith(temp+"\\",StringComparison.OrdinalIgnoreCase),"Invalid ZIP path");
                     Directory.CreateDirectory(Path.GetDirectoryName(target));
@@ -104,6 +113,7 @@ partial class Manager {
                         byte[] buf=new byte[65536];
                         int n;
                         while((n=source.Read(buf,0,buf.Length))>0){
+                            cancel.ThrowIfCancellationRequested();
                             left-=n; Check(left>=0,"ZIP exceeds 256 MiB");
                             output.Write(buf,0,n);
                         }
@@ -122,6 +132,7 @@ partial class Manager {
             SafePart(m.id);
             string dest=Path.Combine(Mods,m.id);
             Check(!Directory.Exists(dest),T("同名 MOD 已存在，请先备份并移走旧版。","Already installed. Back up and move the old folder first."));
+            cancel.ThrowIfCancellationRequested();
             var ids=Active(); if(ids.Remove(m.id)) Save(ids);
             Directory.Move(path,dest);
             return m.id;

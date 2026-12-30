@@ -7,15 +7,21 @@
 ## 一次提交一个 ZIP
 
 1. [打开上传页](https://dengjunhe.github.io/RoadLoaderHub/#upload)，拖入你的 MOD ZIP。浏览器会在本地读取清单、检查基本结构并计算 SHA-256。
-2. 填写分类和功能说明，写明快捷键，确认分发权限。点击「前往 GitHub 附件投稿」。
-3. 登录 GitHub。在新 Issue 的正文中拖入同一个 ZIP，等上传进度结束、附件链接出现后再点击 Create。每份投稿只附一个 ZIP。保留自动填写的标题、字段、SHA-256 和授权声明。若登录后正文丢失，回到上传页复制下方备份，重新打开投稿单并补上附件。
+2. 填写分类、功能和快捷键，确认有权公开分发。网页会根据 ZIP 大小提示提交方式。
+   - **不超过 25 MB**。点「前往 GitHub 附件投稿」，把同一个 ZIP 拖入新 Issue 正文，等上传完成后再提交。[GitHub 附件大小说明](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
+   - **超过 25 MB，最大 100 MB**。在自己的公开仓库[创建 GitHub Release](https://docs.github.com/zh/repositories/releasing-projects-on-github/managing-releases-in-a-repository)，把同一个 ZIP 上传为附件，发布后复制 Assets 下该 ZIP 的下载链接。粘贴到投稿页，点「前往 GitHub 链接投稿」。链接和校验值会写入 Issue。只需核对并提交一次，无需重复传附件。
+3. 每份投稿只提供一个 ZIP。保留自动填写的标题、字段、SHA-256 和授权声明。若登录后正文丢失，回到上传页复制下方备份，重新打开投稿单并核对附件或链接。
 4. [在 Issues 中跟进](https://github.com/dengjunhe/RoadLoaderHub/issues)。维护者会人工阅读脚本并核对投稿。通过后作品自动上架，官网发布需要一些时间。加载器中重新打开「在线仓库」即可刷新。若被退回，修正后请重新生成投稿单，避免复用旧文件的校验值。
 
 更新时请使用原投稿 GitHub 账号、相同 MOD ID 和更高的三段版本号。需要下架时，用同一账号提交 Issue，注明 MOD ID 和原投稿编号。下架目录条目不会移除 Git 历史或已被下载的副本。
 
+## 大文件下载链接
+
+直接下载地址示例为 `https://github.com/yourname/yourrepo/releases/download/v1.0.0/yourname.hello.zip`。使用公开的 HTTPS 地址和单段版本标签。请勿粘贴 Release 介绍页、网盘、带查询参数的临时跳转地址、自动生成的源码包或含凭据的链接。审核完成前请勿更换文件。后台会重新计算 SHA-256，并核对清单、原作者和移植者。上架后玩家从 RoadLoaderHub 下载审核过的版本。
+
 ## 压缩包结构
 
-普通 ZIP，最多 8 MiB、512 项、解压后 32 MiB。使用 Deflate 或不压缩，不接受加密、分卷、符号链接或隐藏文件。根目录或唯一一层子目录要有以下两个 UTF-8 文件。
+普通 ZIP 最高 100 MB（100 MiB，共 104,857,600 字节），最多 512 项，解压后不超过 256 MiB。使用 Deflate 或不压缩，不接受加密、分卷、符号链接或隐藏文件。根目录或唯一一层子目录要有以下两个 UTF-8 文件。
 
 `mod.json` 的示例内容
 

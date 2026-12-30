@@ -11,18 +11,70 @@ import stat
 import subprocess
 import sys
 import zipfile
+import urllib.parse
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'docs'
-CATALOG = SITE / 'catalog.json'
+CATALOG = SITE / 'catalog-v2.json'
 REPO = 'dengjunhe/RoadLoaderHub'
 ID = re.compile(r'[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*')
 VERSION = re.compile(r'(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})', re.ASCII)
 RESERVED = re.compile(r'(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\..*)?', re.I)
 TYPES = {'.gd','.json','.md','.txt','.png','.jpg','.jpeg','.webp','.ogg','.wav','.csv','.tres','.tscn','.gdshader','.svg'}
 GROUPS = ['界面显示','实用工具','辅助功能','车辆','地图','其他']
-SIZE = 8*1024*1024
-EXPANDED = 32*1024*1024
+SIZE = 100*1024*1024
+EXPANDED = 256*1024*1024
+INLINE_SIZE = 8*1024*1024  # Older clients reject an entire catalog if a larger file is present.
+SOURCE_LINK = re.compile(r'https://github\.com/(?:user-attachments/files/|[^/\s]+/[^/\s]+/releases/download/)[^\s<>()\[\]"]+', re.I)
+
+def safe_attachment(url):
+    if not isinstance(url,str) or len(url)>1500:
+        return False
+    attached=re.fullmatch(r'https://github\.com/user-attachments/files/[0-9]{1,24}/([^/?#\\\s<>()\[\]"]+)',url)
+    release=re.fullmatch(r'https://github\.com/[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/([a-zA-Z0-9_.-]{1,100})/releases/download/([^/?#\\\s<>()\[\]"]+)/([^/?#\\\s<>()\[\]"]+)',url)
+    if not attached and not release:
+        return False
+    try:
+        parts=[urllib.parse.unquote(p, errors='strict') for p in (attached or release).groups()]
+    except UnicodeError:
+        return False
+    return bool(parts[-1].lower().endswith('.zip') and all(clean(p,255) and p not in ('.','..')
+                and not re.search(r'[\\/:?#%]',p) for p in parts))
+
+def submission_zip(body):
+    urls=SOURCE_LINK.findall(body or '')
+    check(len(urls)==1 and safe_attachment(urls[0]),
+          '请提供唯一一个 GitHub ZIP 附件或公开的 GitHub Release ZIP 下载链接。')
+    return urls[0]
+
+def storage_fields(size, issue):
+    check(type(size) is int and 0<size<=SIZE,'ZIP 大小不能超过 100 MB（100 MiB）')
+    if size<=INLINE_SIZE:
+        return {}
+    check(type(issue) is int and 0<issue<2**31,'大文件需要有效的投稿编号')
+    return {'releaseTag':'mods-'+str((issue-1)//100+1)}
+
+def validate_location(row):
+    check( ('releaseTag' not in row or isinstance(row['releaseTag'],str))
+           and storage_fields(row['size'],row['issue']).get('releaseTag')==row.get('releaseTag'),
+           '大文件存储位置与投稿或大小不一致')
+
+def asset_url(row):
+    validate_location(row)
+    check('releaseTag' in row and valid_id(row['id']) and VERSION.fullmatch(row['version'])
+          and row['file']==row['id']+'-'+row['version']+'.zip','无效的 MOD 发布地址')
+    return 'https://github.com/'+REPO+'/releases/download/'+row['releaseTag']+'/'+row['file']
+
+def legacy_catalog(rows):
+    # Hide dependent entries too if their dependencies require a newer client.
+    keep={m['id'] for m in rows if m['size']<=INLINE_SIZE and 'releaseTag' not in m}
+    while True:
+        filtered=[m for m in rows if m['id'] in keep and all(d in keep for d in m['requires'])]
+        if len(filtered)==len(keep):
+            return filtered
+        keep={m['id'] for m in filtered}
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -70,7 +122,7 @@ def check_port_update(old, m):
               '更新移植包时需要保留原作者、移植者和原作链接')
 
 def read_zip(blob):
-    check(0<len(blob)<=SIZE and blob[:4]==b'PK\x03\x04','请选择不超过 8 MiB 的 ZIP')
+    check(0<len(blob)<=SIZE and blob[:4]==b'PK\x03\x04','请选择不超过 100 MB（100 MiB）的 ZIP')
     files={}; seen=set(); total=0
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         check(1<=len(z.infolist())<=512,'ZIP 应包含 1 到 512 项')
@@ -92,8 +144,8 @@ def read_zip(blob):
                 continue
             check(Path(name).suffix.lower() in TYPES,'不允许此文件类型：'+name)
             total+=f.file_size
-            check(total<=EXPANDED,'解压后不能超过 32 MiB')
-            check(not name.endswith('mod.json') or f.file_size<=65536,'mod.json 过大')
+            check(total<=EXPANDED,'解压后不能超过 256 MiB')
+            check(parts[-1].lower()!='mod.json' or f.file_size<=65536,'mod.json 过大')
             raw=z.read(f)
             check(len(raw)==f.file_size and not raw.startswith(b'MZ'),'文件长度异常或包含程序')
             if Path(name).suffix.lower() in {'.gd','.json','.md','.txt','.tscn','.tres','.gdshader','.csv','.svg'}:
@@ -124,16 +176,35 @@ def read_zip(blob):
     port_fields(manifest)
     return manifest,files
 
-def archive(files):
+def archive(files, *, compact=False):
     stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w') as z:
         for key in sorted(files):
+            data=files[key]
             item=zipfile.ZipInfo(key,(2026,1,1,0,0,0))
             item.compress_type=zipfile.ZIP_DEFLATED
             item.create_system=3
             item.external_attr=0o100644<<16
-            z.writestr(item,files[key])
+            if compact and len(data)>0:
+                compressor=zlib.compressobj(9,zlib.DEFLATED,-15)
+                compressed=sum(len(compressor.compress(memoryview(data)[pos:pos+1048576])) for pos in range(0,len(data),1048576))
+                if compressed+len(compressor.flush())>=len(data):
+                    item.compress_type=zipfile.ZIP_STORED
+                else:
+                    item._compresslevel=9
+            with z.open(item,'w') as out:
+                for pos in range(0,len(data),1048576):
+                    out.write(memoryview(data)[pos:pos+1048576])
     return stream.getvalue()
+
+def repack(files):
+    data=archive(files)
+    if len(data)>SIZE:
+        # Already compressed media can grow under Deflate. Keep those entries stored.
+        del data
+        data=archive(files,compact=True)
+    check(len(data)<=SIZE,'标准化后的 ZIP 超过 100 MB，请减少资源体积后重试。')
+    return data
 
 def catalog():
     return json.loads(CATALOG.read_text(encoding='utf-8'))
@@ -153,7 +224,7 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
     check(clean(title,48) and clean(summary,120) and category in GROUPS,'请核对标题、简介和分类')
     m,files=read_zip(source)
     # Only re-pack vetted content. This strips extraneous ZIP metadata and normalizes root paths.
-    data=archive(files)
+    data=repack(files)
     check(read_zip(data)[0]==m,'打包校验失败')
     mid=m['id'];version=m['version']
     rows=catalog() if CATALOG.exists() else []
@@ -166,23 +237,40 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
     if owner!=50830705:
         check(not mid.startswith('road.') and m['author'].lower()!='dengjunhe','项目保留名称')
     filename=mid+'-'+version+'.zip'
-    target=SITE/'files'/filename
+    target=(SITE.parent/'.review'/'packages' if len(data)>INLINE_SIZE else SITE/'files')/filename
+    target.parent.mkdir(parents=True,exist_ok=True)
     check(not target.exists(),'已有同名发布文件')
     row=dict(id=mid,title=title,summary=summary,category=category,version=version,
              author=m['author'],owner=owner,login=login,issue=issue,requires=m.get('requires',[]),
              date=date or dt.datetime.now(dt.timezone.utc).date().isoformat(),cover=cover,
-             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source),**api_fields(m),**port_fields(m))
+             file=filename,size=len(data),sha256=digest(data),sourceSha256=digest(source),**storage_fields(len(data),issue),**api_fields(m),**port_fields(m))
     if old:
         rows[rows.index(old)]=row
     else:
         rows.append(row)
     ensure_dependencies(rows)
+    payload=(json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode('utf8')
+    check(len(rows)<=2000 and len(payload)<=1024*1024,'目录超出加载器限制')
     target.write_bytes(data)
     tmp=CATALOG.with_suffix('.tmp')
+    legacy=SITE/'catalog.json'
+    legacy_temp=SITE/'catalog-legacy.tmp'
+    previous=legacy.read_bytes() if legacy.is_file() else None
+    changed=False
     try:
-        tmp.write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+        tmp.write_bytes(payload)
+        if legacy!=CATALOG:
+            legacy_temp.write_text(json.dumps(legacy_catalog(rows),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+            os.replace(legacy_temp,legacy)
+            changed=True
         os.replace(tmp,CATALOG)
     except Exception:
+        if changed:
+            if previous is None:
+                legacy.unlink(missing_ok=True)
+            else:
+                legacy_temp.write_bytes(previous)
+                os.replace(legacy_temp,legacy)
         target.unlink(missing_ok=True)
         raise
     return row
@@ -190,16 +278,26 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
 def validate():
     rows=catalog()
     ensure_dependencies(rows)
+    if CATALOG!=SITE/'catalog.json':
+        check(json.loads((SITE/'catalog.json').read_text('utf8'))==legacy_catalog(rows),'旧版兼容目录未同步')
     for r in rows:
+        validate_location(r)
         check(r['file']==r['id']+'-'+r['version']+'.zip' and valid_id(r['id']) and VERSION.fullmatch(r['version']),'记录文件名异常')
-        data=(SITE/'files'/r['file']).read_bytes()
+        check(re.fullmatch(r'[0-9a-f]{64}',r['sha256']),'目录 SHA-256 格式异常')
+        api_fields(r)
+        port_fields(r)
+        check(clean(r['title'],48) and clean(r['summary'],120) and r['category'] in GROUPS,'元数据有误')
+        check(re.fullmatch(r'[a-z0-9_-]+',r['cover']) and (SITE/'assets'/(r['cover']+'.webp')).is_file(),'缺少封面')
+        target=(SITE.parent/'.review'/'packages' if 'releaseTag' in r else SITE/'files')/r['file']
+        if 'releaseTag' in r and not target.exists():
+            print('远程发布文件，离线仅核对目录',asset_url(r))
+            continue
+        data=target.read_bytes()
         m,files=read_zip(data)
         check(digest(data)==r['sha256'] and len(data)==r['size'],'文件与清单不符')
         check(all(m[k]==r[k] for k in ['id','author','version']) and m.get('requires',[])==r['requires'],'清单与 MOD 不符')
         check(api_fields(m)==api_fields(r),'API 版本与归档不一致')
         check(port_fields(m)==port_fields(r),'移植信息与包内署名不一致')
-        check(clean(r['title'],48) and clean(r['summary'],120) and r['category'] in GROUPS,'元数据有误')
-        check(re.fullmatch(r'[a-z0-9_-]+',r['cover']) and (SITE/'assets'/(r['cover']+'.webp')).is_file(),'缺少封面')
         if r['issue'] is None:
             for name,content in files.items():
                 check((ROOT/'examples'/r['id']/name).read_bytes().replace(b'\r\n',b'\n')==content.replace(b'\r\n',b'\n'),'示例源文件不匹配')
@@ -236,7 +334,7 @@ def main():
     if args.action=='check':
         validate()
         return
-    check(args.zip.stat().st_size<=SIZE,'超过 8 MiB')
+    check(args.zip.stat().st_size<=SIZE,'ZIP 超过 100 MB（100 MiB）')
     source=args.zip.read_bytes()
     if args.action=='inspect':
         inspect(source)
@@ -245,9 +343,11 @@ def main():
     issue=issue_data(args.number)
     body=issue.get('body') or ''
     check(re.search(r'(?im)^SHA-256[：:]\s*'+args.sha256+r'\s*$',body),'投稿单缺少与文件匹配的 SHA-256')
-    check(re.search(r'https://github\.com/user-attachments/files/\d+/[^\s)]+\.zip\b',body,re.I),'投稿单缺少 GitHub ZIP 附件')
-    add(source,args.title,args.summary,args.category,issue['user']['id'],issue['user']['login'],args.number)
+    submission_zip(body)
+    row=add(source,args.title,args.summary,args.category,issue['user']['id'],issue['user']['login'],args.number)
     validate()
+    if 'releaseTag' in row:
+        print('大文件已写入 .review/packages。请先按维护手册上传到',asset_url(row),'并核对 SHA-256，切勿提交 .review。')
     print('已生成本地目录和 ZIP，核对 git diff 后提交。')
 
 if __name__=='__main__':

@@ -139,3 +139,15 @@ dd a{color:var(--hot)}
 @media(max-width:500px){header nav{justify-content:space-between;gap:6px}header nav a{font-size:clamp(.76rem,3.45vw,.92rem)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #backup{margin:12px 0}#again{color:var(--hot);text-decoration:underline}#body{font:14px/1.5 Consolas,monospace;min-height:155px}
+
+/* Large MODs use a release link in the same submission form. */
+.delivery{margin:12px 0 16px;padding:15px 16px;border-radius:12px;border:1px solid #41635f;background:#122d32}
+.delivery strong{color:#8be3c5}
+.delivery p,.delivery label,.delivery #linkCheck{font-size:.9rem;line-height:1.65}
+.delivery p{margin:6px 0;color:#c1d0d4}
+.delivery label{margin:12px 0 0}
+#releaseUrl{display:block;width:100%;min-width:0;border-radius:8px;padding:10px 12px;background:var(--field);border:1px solid #4a6970;margin-top:5px;font-size:.89rem}
+#releaseUrl:focus{outline:2px solid var(--hot);outline-offset:1px}
+#linkCheck:not(:empty){margin-top:8px;color:#8be3c5;overflow-wrap:anywhere}
+#linkCheck.error:not(:empty){color:#ffb2a0}
+#fileName,#validation{overflow-wrap:anywhere;max-width:100%}

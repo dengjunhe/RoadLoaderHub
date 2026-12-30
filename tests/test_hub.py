@@ -18,7 +18,7 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.3.0-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.3.1-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
         sdk=hub.SITE/'files'/'RoadLoader-SDK-v1.zip'
@@ -43,7 +43,7 @@ class Checks(unittest.TestCase):
                     path=(hub.SITE if rel.startswith('assets/') else hub.SITE/'develop')/rel
                     raw=path.read_bytes()
                     if rel in ('index.html','studio.css'):
-                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=130',b'')
+                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=131',b'')
                     self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),raw.replace(b'\r\n',b'\n'),name)
                     continue
                 path=(hub.ROOT/'examples'/name[5:]) if name.startswith('Mods/') else hub.ROOT/'loader'/name
@@ -144,8 +144,49 @@ class Checks(unittest.TestCase):
             add(package(ver='1.1.0'))
             self.assertEqual(len(hub.catalog()),1)
             self.assertEqual(hub.catalog()[0]['version'],'1.1.0')
+    def test_release_links_and_legacy_compatibility(self):
+        link='https://github.com/u/demo/releases/download/v1/example.zip'
+        self.assertEqual(hub.submission_zip('Package\n'+link),link)
+        self.assertTrue(hub.safe_attachment('https://github.com/user-attachments/files/123/demo.zip'))
+        for bad in (link+'?x=y',link+'#bad',link.replace('example','foo%2Fbar'),link.replace('u/demo','u/..'),link+'\n'+link):
+            with self.assertRaises(ValueError):hub.submission_zip(bad)
+        def item(mid,size=300,deps=None):
+            return dict(id=mid,issue=105,size=size,requires=deps or [],**hub.storage_fields(size,105))
+        rows=[item('aa'),item('bb',hub.SIZE),item('cc',deps=['bb']),item('dd',deps=['cc']),item('ee',hub.INLINE_SIZE)]
+        self.assertEqual([r['id'] for r in hub.legacy_catalog(rows)],['aa','ee'])
+        self.assertEqual(hub.storage_fields(hub.SIZE,100),{'releaseTag':'mods-1'})
+        self.assertEqual(hub.storage_fields(hub.SIZE,101),{'releaseTag':'mods-2'})
+        with self.assertRaises(ValueError):hub.validate_location(dict(rows[1],releaseTag='../../owner'))
+        for invalid in (0,hub.SIZE+1,True):
+            with self.assertRaises(ValueError):hub.storage_fields(invalid,1)
+    def test_public_and_legacy_catalog_updates(self):
+        import random
+        with tempfile.TemporaryDirectory() as tmp:
+            site=Path(tmp)/'docs'
+            site.mkdir()
+            with patch.object(hub,'SITE',site),patch.object(hub,'CATALOG',site/'catalog-v2.json'),patch.object(hub,'INLINE_SIZE',1024):
+                def publish(blob,number):
+                    return hub.add(blob,'Example','Hello','其他',20,'driver',number)
+                publish(package(mid='small.demo'),1)
+                large=publish(package(mid='large.demo',extra={'image.png':random.Random(83).randbytes(4096)}),101)
+                publish(package(mid='addon.demo',deps=['large.demo']),102)
+                self.assertEqual(large['releaseTag'],'mods-2')
+                self.assertEqual(len(hub.catalog()),3)
+                self.assertEqual([r['id'] for r in json.loads((site/'catalog.json').read_bytes())],['small.demo'])
+                self.assertTrue((site.parent/'.review/packages'/large['file']).is_file())
+                self.assertFalse((site/'files'/large['file']).exists())
+
+    def test_compaction_of_precompressed_media(self):
+        import random
+        data={'texture.webp':random.Random(100).randbytes(32768)}
+        optimal=hub.archive(data,compact=True)
+        self.assertLess(len(optimal),len(hub.archive(data)))
+        with patch.object(hub,'SIZE',len(optimal)):
+            self.assertEqual(hub.repack(data),optimal)
     def test_size(self):
-        with self.assertRaises(ValueError):hub.read_zip(b'x'*(hub.SIZE+1))
+        self.assertEqual(hub.SIZE,104857600)
+        self.assertEqual(hub.EXPANDED,268435456)
+        with patch.object(hub,'SIZE',300),self.assertRaises(ValueError):hub.read_zip(b'x'*301)
         with patch.object(hub,'EXPANDED',512):
             with self.assertRaises(ValueError):hub.read_zip(package(extra={'x.txt':b'a'*2048}))
 

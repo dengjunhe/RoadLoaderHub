@@ -4,7 +4,7 @@ from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 import hashlib
 
 root=Path(__file__).resolve().parents[2]
-release='1.3.0'
+release='1.3.1'
 base=root/'RoadLoader'
 web=root.parent/'docs'/'develop'
 installed=base/'SDK'
@@ -23,7 +23,7 @@ def offline_files():
         for name in images:
             data[name]=(web.parent/name).read_bytes()
         for name in ['index.html','studio.css']:
-            data[name]=data[name].replace(b'../assets/',b'assets/').replace(b'?v=130',b'')
+            data[name]=data[name].replace(b'../assets/',b'assets/').replace(b'?v=131',b'')
     else:
         data={n:(installed/n).read_bytes() for n in resources+images}
     assert b'apiVersion' in data['kit.js'] and release.encode() in data['index.html']

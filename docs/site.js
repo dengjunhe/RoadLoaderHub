@@ -1,7 +1,13 @@
-import {checkZip,validCredits} from './check.js?v=130'
-import {submissionDraft} from './submission.js?v=130'
+import {checkZip,validCredits,MAX_ZIP} from './check.js?v=131'
+import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=131'
 const $=id=>document.getElementById(id)
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
+const packageHref=m=>m.releaseTag?repo+'/releases/download/'+m.releaseTag+'/'+m.file:'files/'+m.file
+function validPackage(m){
+  if(!Number.isInteger(m.size)||m.size<1||m.size>MAX_ZIP)return false
+  if(m.releaseTag===undefined)return m.size<=8*1024*1024
+  return Number.isSafeInteger(m.issue)&&m.issue>0&&m.releaseTag==='mods-'+Math.ceil(m.issue/100)
+}
 const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KiB':(n/1048576).toFixed(1)+' MiB'
@@ -44,7 +50,7 @@ function render(){
     <div class="meta"><div class="author">${icon('user')}<div class="credits">${m.portedBy?
     '<span>原作者：'+esc(m.author)+'</span><span class="porter">移植者：'+esc(m.portedBy)+'</span>':
     '<span>'+esc(m.author)+'</span>'}</div></div>
-    <a class="button download" aria-label="下载 ${esc(m.title)} ZIP" download href="files/${m.file}">${icon('down')}下载 ZIP</a></div></div></article>`).join('')
+    <a class="button download" aria-label="下载 ${esc(m.title)} ZIP" download href="${packageHref(m)}">${icon('down')}下载 ZIP</a></div></div></article>`).join('')
   if(!list.length){
     $('cards').innerHTML='<div class="notice">'+(savedOnly&&!selected.length?'这里还没有收藏。点击封面上的心形即可收藏。':'没有找到匹配的 MOD。')+' <button id="reset">查看全部</button></div>'
     $('reset').onclick=reset
@@ -67,7 +73,7 @@ function detail(m){
     <dt>适用版本</dt><dd>new-test · Godot 4.8</dd><dt>文件大小</dt><dd>${size(m.size)}</dd></dl>
     <div class="hash"><code>SHA-256 &nbsp; ${m.sha256}</code><button id="copy" aria-label="复制校验值">${icon('copy')}</button></div>
     <p class="warning">${m.portedBy&&m.id.startsWith('road.')?'非官方玩法移植，仅供单机使用，功能与旧版有差异。':''}${m.id==='road.fps'?'此 MOD 已随加载器附送。':''}下载后将 ZIP 拖进管理器，仅启用信任的脚本。</p>
-    <div class="bottom"><a class="button hot" href="files/${m.file}" download>${icon('down')}下载 ZIP</a>
+    <div class="bottom"><a class="button hot" href="${packageHref(m)}" download>${icon('down')}下载 ZIP</a>
     <a href="#guide" class="subtle">安装指南</a><button id="share" class="subtle">复制链接</button></div>`
   for(const [element,value] of [['copy',m.sha256],['share',location.href]]){
     $(element).onclick=async()=>{
@@ -105,22 +111,49 @@ for(const dlg of document.querySelectorAll('dialog')){
 window.addEventListener('hashchange',route)
 async function load(){
   try{
-    const response=await fetch('./catalog.json',{cache:'no-cache'})
+    const response=await fetch('./catalog-v2.json',{cache:'no-cache'})
     if(!response.ok)throw Error('HTTP '+response.status)
     const data=await response.json()
-    if(!Array.isArray(data)||data.some(m=>!(m.apiVersion===undefined||m.apiVersion===1)||!validCredits(m)||!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(m.id)||!/^\d+\.\d+\.\d+$/.test(m.version)||m.file!==m.id+'-'+m.version+'.zip'||!/^[a-z0-9_-]+$/.test(m.cover)||!/^[a-f0-9]{64}$/.test(m.sha256)||!Array.isArray(m.requires)||(m.issue!==null&&!Number.isInteger(m.issue))))throw Error('Invalid catalog')
+    if(!Array.isArray(data)||data.some(m=>!validPackage(m)||!(m.apiVersion===undefined||m.apiVersion===1)||!validCredits(m)||!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(m.id)||!/^\d+\.\d+\.\d+$/.test(m.version)||m.file!==m.id+'-'+m.version+'.zip'||!/^[a-z0-9_-]+$/.test(m.cover)||!/^[a-f0-9]{64}$/.test(m.sha256)||!Array.isArray(m.requires)||(m.issue!==null&&!Number.isInteger(m.issue))))throw Error('Invalid catalog')
     items=data;failed=false
   }catch{failed=true}
   ready=true;render();route()
 }
+let reading,needsLink=false
+function configureDelivery(file){
+  needsLink=file.size>ISSUE_LIMIT
+  const link=$('releaseUrl')
+  link.value='';link.required=needsLink;link.disabled=!needsLink
+  link.setCustomValidity?.('')
+  $('delivery').hidden=!needsLink
+  $('linkCheck').textContent=''
+  $('bigTitle').textContent=size(file.size)+' · 大文件投稿'
+  $('submitLabel').textContent=needsLink?'前往 GitHub 链接投稿':'前往 GitHub 附件投稿'
+  $('submitTip').textContent=needsLink?'下载链接和校验值将写入公开投稿单。无需再次上传 ZIP。':'每份投稿只附一个 ZIP，保留校验值和授权声明。请等附件上传完再点 Create。'
+}
+function checkRelease(){
+  const link=$('releaseUrl')
+  const ok=!needsLink||releaseZip(link.value.trim())
+  const msg=ok?'':'请粘贴 github.com 上带 /releases/download/ 的 ZIP 直链，不能使用发布页地址、临时链接或网盘链接。'
+  link.setCustomValidity?.(msg)
+  $('linkCheck').className=ok?'':'error'
+  $('linkCheck').textContent=msg||(needsLink?'链接格式正确。审核时会下载并比对 SHA-256。':'')
+  return ok
+}
+$('releaseUrl').oninput=()=>{$('backup').hidden=true;checkRelease()}
 async function prepare(file){
   if(!file)return
   const token=++request
+  reading?.abort()
+  reading=new AbortController()
+  configureDelivery(file)
   mod=null;$('backup').hidden=true;$('submission').hidden=true;$('confirm').checked=false
   $('fileName').textContent=file.name
   $('validation').className='';$('validation').textContent='正在本机检查文件…'
   try{
-    const result=await checkZip(file)
+    const result=await checkZip(file,{signal:reading.signal,progress:n=>{
+      if(token===request)$('validation').textContent='正在本机检查 '+size(file.size)+' 的 ZIP… '+n+'%'
+    }})
     if(token!==request)return
     const prev=items.find(m=>m.id===result.id)
     if(prev && result.version.localeCompare(prev.version,'en',{numeric:true})<=0)throw Error('已收录 v'+prev.version+'，更新请提高版本号，首次投稿请换一个 ID。')
@@ -150,7 +183,8 @@ $('submission').onsubmit=e=>{
   if(!mod||!$('confirm').checked)return
   const desc=$('description').value.trim().replace(/\s+/g,' ')
   if(!desc){$('description').value='';$('description').reportValidity();return}
-  const {title,body}=submissionDraft(mod,$('group').value,desc)
+  if(!checkRelease()){$('releaseUrl').reportValidity?.();return}
+  const {title,body}=submissionDraft(mod,$('group').value,desc,needsLink?$('releaseUrl').value.trim():'')
   $('backup').hidden=false
   $('body').value=body
   $('again').onclick=()=>window.open(repo+'/issues/new?title='+encodeURIComponent(title),'_blank','noopener,noreferrer')
