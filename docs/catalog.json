@@ -115,5 +115,24 @@
     "size": 737,
     "sha256": "d5dc0448af7e66c3b69de262d8e1949d1c40e6143cbd084b85381b4f09fd159f",
     "sourceSha256": "d5dc0448af7e66c3b69de262d8e1949d1c40e6143cbd084b85381b4f09fd159f"
+  },
+  {
+    "id": "road.zh-cn",
+    "title": "长途旅行 · 简体中文",
+    "summary": "简体中文汉化。覆盖主菜单、设置、存读档、角色、物品栏和常用交互提示。支持中文搜索按键，Ctrl+F10 临时切换中英文。适用 new-test 分支。",
+    "category": "界面显示",
+    "version": "1.0.0",
+    "author": "Dengjunhe",
+    "owner": 50830705,
+    "login": "dengjunhe",
+    "issue": null,
+    "requires": [],
+    "date": "2026-12-30",
+    "cover": "zh-cn",
+    "file": "road.zh-cn-1.0.0.zip",
+    "size": 45366,
+    "sha256": "836d4399a8daa8f73b02882fdeb2874fb601c58ac94d26e140fae654725d3cd7",
+    "sourceSha256": "836d4399a8daa8f73b02882fdeb2874fb601c58ac94d26e140fae654725d3cd7",
+    "apiVersion": 1
   }
 ]

@@ -14,6 +14,14 @@
 
 MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件，不能保证内容安全。建议先在单人模式测试，联机兼容性未经验证。要恢复原版，从管理器停用加载器。
 
+## 简体中文汉化
+
+[长途旅行 · 简体中文](https://dengjunhe.github.io/RoadLoaderHub/#mod/road.zh-cn) 由 [Dengjunhe](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0) 制作。涵盖主菜单、设置、存读档、角色、物品栏、液体信息、镜头轮盘和常用交互提示。可在操作设置中用中文搜索按键。
+
+在 RoadLoader 的「在线仓库」搜索「简体中文」，点击「下载安装」，返回「我的 MOD」勾选后启动游戏。按 **Ctrl + F10** 可临时切换中英文。需要支持 API v1 的加载器和 Steam new-test 分支。
+
+[下载汉化 ZIP](https://dengjunhe.github.io/RoadLoaderHub/files/road.zh-cn-1.0.0.zip) · [查看源码、词库和兼容说明](examples/road.zh-cn/)
+
 ## 写出第一个插件
 
 打开 [中文教程和插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)，或在 RoadLoader 1.3.1 中点「开发插件」。选「旅途问候」，填写你的 ID 和作者名，修改 `greet()` 里的问候语，点击「下载插件 ZIP」。把生成的 ZIP 拖进管理器，勾选后重启游戏。进入单机世界，按 **Alt+H** 查看自己的提示。

@@ -1,0 +1,19 @@
+{
+  "Key: {fullscreen}": "快捷键 {fullscreen}",
+  "Key: {fullscreen}\nExclusive: fullscreen that can lower input lag a little; switching windows is slower.": "快捷键为 {fullscreen}。\n独占全屏可略微降低输入延迟，但切换窗口较慢。",
+  "Key: {mute}": "快捷键 {mute}",
+  "Key: {show_colliders}. Lines around every collision shape. Green: static, orange: loose objects, blue: characters, cyan: areas.": "快捷键为 {show_colliders}。用线条标出碰撞形状。绿色为静态物体，橙色为可移动物体，蓝色为角色，青色为区域。",
+  "Draws every mesh as lines. Meshes made before developer mode was turned on show after restarting the scene ({restart_scene}).": "以线框显示模型。启用开发者模式前创建的模型需按 {restart_scene} 重载场景后才会显示。",
+  "Saves by itself while you play; the latest 5 autosaves are kept. Quick save: {quick_save}, quick load: {quick_load}.": "游玩时定期保存进度，保留最近 5 个自动存档。按 {quick_save} 快速保存，按 {quick_load} 快速读档。",
+  "How wide the small second view is (part of the window). Camera ring: hold {camera_toggle}.": "设置副画面占窗口宽度的比例。按住 {camera_toggle} 打开镜头轮盘。",
+  "Where the second view ({second_view}) is: small in the game's window, or all over another screen.\nThe screen the game itself is on: small, as in the game's window.": "选择第二视角（{second_view}）的显示位置。可在游戏内以小窗显示，或在另一块屏幕全屏显示。\n选择游戏所在屏幕时，第二视角也会以小窗显示。",
+  "Push to talk: sends while {push_to_talk} is held. Automatic: sends whenever you're louder than the level below. Only in multiplayer.": "按键说话时，按住 {push_to_talk} 才会发送语音。自动模式下，声音超过下方阈值时发送。仅在多人游戏中生效。",
+  "Off: no chat lines on the screen, and the chat key ({chat}) does nothing.": "关闭后，屏幕不再显示聊天消息，聊天键（{chat}）也无法打开聊天。",
+  "How fast {vehicle_steer_left:first} / {vehicle_steer_right:first} turn the wheel, and how fast it goes back when let go.": "调整按 {vehicle_steer_left:first} / {vehicle_steer_right:first} 时方向盘的转动速度以及松开后的回正速度。",
+  "Steering with the mouse: {mouse_drive} switches it on and off.": "按 {mouse_drive} 开启或关闭鼠标转向。",
+  "Hold {mouse_drive} and the mouse is the gas and the brake too, up and down.": "按住 {mouse_drive} 后，上下移动鼠标还可以控制油门和刹车。",
+  "Automatic: it changes gear by itself.\nAuto clutch: you change gear with {car_gear_up} / {car_gear_down}, no clutch needed (or with the numpad's gear keys), and it doesn't stall.\nManual: hold {car_clutch} for the clutch, then {car_gear_up} / {car_gear_down}, {car_gear_1:first} - {car_gear_6:first}, {car_gear_r:first} for reverse or {car_gear_n} for neutral. Stopping in gear without the clutch stalls it.\nVehicles with an automatic gearbox stay automatic with these.\nForce manual: manual in every vehicle.": "自动模式会自行换挡。\n自动离合模式用 {car_gear_up} / {car_gear_down} 或小键盘上的挡位键换挡，无需踩离合，也不会熄火。\n手动模式下按住 {car_clutch} 踩离合，再用 {car_gear_up} / {car_gear_down}、{car_gear_1:first} 至 {car_gear_6:first}、{car_gear_r:first}（倒挡）或 {car_gear_n}（空挡）换挡。带挡停车不踩离合会熄火。\n以上模式下，自动挡车辆仍会自动换挡。\n强制手动模式让所有车辆都使用手动挡。",
+  "On: {vehicle_handbrake} pulls the handbrake and leaves it on until pressed again. Off: it holds only while {vehicle_handbrake} is held.": "开启后按一下 {vehicle_handbrake} 拉手刹，再按一下松开。关闭后，只有按住 {vehicle_handbrake} 才会拉手刹。",
+  "Off: sprint while {sprint} is held. On: {sprint} switches sprinting on; it ends when you stop.": "关闭时需按住 {sprint} 冲刺。开启后按一次 {sprint} 即可冲刺，停止移动时结束。",
+  "Off: crouch while {crouch} is held. On: {crouch} switches between crouching and standing.": "关闭时需按住 {crouch} 蹲下。开启后按 {crouch} 在站立和蹲下之间切换。"
+}
