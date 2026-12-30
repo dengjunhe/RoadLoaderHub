@@ -2,7 +2,7 @@
 
 [浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.4.1-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
 
-[![RoadLoader Hub 的橙色老车与沙漠公路](docs/assets/road-trip.webp)](https://dengjunhe.github.io/RoadLoaderHub/)
+[![《长途旅行》实机截图，车顶用万物固定装上了木箱和油桶](docs/assets/road-trip.webp)](https://dengjunhe.github.io/RoadLoaderHub/)
 
 这是面向《The Long Drive》Steam **new-test** 分支的非官方玩家仓库。适用 Windows x64、Godot 4.8。已在 Build 27709497 的隔离副本中测试。旧版 Unity DLL、BepInEx 插件不兼容。
 
@@ -83,4 +83,4 @@ MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件�
 - [加载器源码与构建脚本](loader/)
 - [提交问题或报告不当内容](https://github.com/dengjunhe/RoadLoaderHub/issues/new)
 
-维护者 [Dengjunhe · B 站主页](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0) · 站点横幅参考实机画面，由 AI 辅助绘制。MOD 详情使用审核过的实机截图。
+维护者 [Dengjunhe · B 站主页](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0) · 首页横幅和 MOD 详情均采用游戏实机截图。横幅中车顶的木箱和油桶用[万物固定](https://dengjunhe.github.io/RoadLoaderHub/#mod/road.attach-everything)装载。

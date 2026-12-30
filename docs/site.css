@@ -76,31 +76,28 @@ nav .current::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;ba
 .repo{font-size:14px;font-weight:600;color:#d1d9d5}
 .repo svg{width:20px;height:20px}
 
-/* Keep the car and the horizon in the printable area at desktop widths. */
+/* The single unretouched game capture is framed by the viewport. */
 .mast{
-  margin:20px 0 0;position:relative;isolation:isolate;overflow:hidden;
+  margin:20px 0 0;overflow:hidden;
   display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-  background:#ffe5b7 url("assets/road-trip.webp") left 52% / 100% auto;
+  background:
+    linear-gradient(90deg,#0a1214ec 0%,#0a1214c9 28%,#0a121447 50%,transparent 65%),
+    #192322 url("assets/road-trip.webp?v=drive2") center 50% / cover no-repeat;
   height:clamp(204px,16.8vw,246px);padding-left:3.4%;
-  color:#182e27;border-radius:var(--edge)
-}
-.mast::before{
-  content:"";position:absolute;inset:0 0 0 14%;z-index:-1;
-  background:url("assets/road-trip.webp") right 52% / cover no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 6%)
+  color:#fff6e3;border-radius:var(--edge)
 }
 h1{font:bold clamp(29px,2.9vw,43px)/1.2 var(--heading);letter-spacing:-.025em;margin:0;transform:skew(-6deg)}
 h1 span{font-weight:950;letter-spacing:-.015em}
-.mast p{font-size:14px;font-weight:550;margin:8px 0 0;color:#364236}
+.mast p{font-size:14px;font-weight:550;margin:8px 0 0;color:#edeae1}
 .mast p span{margin-inline:3px}
 .get-loader{margin-top:23px;gap:21px}
-.primary{background:#1d322a;color:#fff3d6;min-height:39px}
-.primary:hover{background:#304c40}
-.primary small{font-weight:500;font-size:13px;color:#fad6a7;padding-left:9px;border-left:1px solid #718074}
+.primary{background:#ff9858;color:#1b211e;min-height:39px}
+.primary:hover{background:#ffb67c}
+.primary small{font-weight:550;font-size:13px;color:#462913;padding-left:9px;border-left:1px solid #b66932}
 .release{font-size:14px;font-weight:650;gap:3px}
-.release:hover{color:#8a3411;text-decoration:underline}
+.release:hover{color:#ffc69d;text-decoration:underline}
 .release svg{width:16px;height:16px}
-.mast :focus-visible{outline-color:#142e26}
+.mast :focus-visible{outline-color:#fff1ce}
 
 /* Browse controls */
 .tools{justify-content:space-between;gap:16px;margin:10px 0 20px;border-bottom:1px solid var(--line);min-height:64px}
@@ -315,7 +312,6 @@ dd{margin:0}
   .filters{order:2;width:100%;gap:20px}
   .search-row{width:100%}
   .search{flex:1}
-  .mast::before{inset-inline-start:18%}
   .mast p{font-size:13px}
 }
 @media(max-width:880px){
@@ -326,7 +322,6 @@ dd{margin:0}
   [data-view=list] .pad{display:flex}
   [data-view=list] .meta{flex-direction:row;justify-content:space-between;align-items:center}
   [data-view=list] .pad p{margin:8px 0}
-  .mast::before{inset-inline-start:30%;background-position:center}
 }
 @media(max-width:640px){
   .cards{grid-template-columns:100%}
@@ -334,8 +329,7 @@ dd{margin:0}
   .brand img{width:46px;height:29px}
   .repo,.search kbd,.brand b,[data-view=list] .cover{display:none}
   .actions .button,.primary{padding-inline:10px}
-  .mast{margin-top:12px;height:174px;background-size:auto 100%}
-  .mast::before{display:none}
+  .mast{margin-top:12px;height:174px}
   h1{font-size:26px}
   .mast p{font-size:12px}
   .get-loader,.bottom,.filters,nav,footer{gap:12px}
