@@ -196,7 +196,8 @@
     "sha256": "47e74a4abcc649838b6ac18c7f259ec649c4a99f3a60fccfc5cafa64f295bed7",
     "sourceSha256": "9bc25c450993911823340ae4f5ace0f184ec840ef0d8e3f116aad6977795088c",
     "releaseTag": "mods-1",
-    "apiVersion": 1
+    "apiVersion": 1,
+    "screenshot": "3e8038778c373fafa5a904e64de1e6977cf2cdb701018db9d79aff1e367a1f73"
   },
   {
     "id": "profm.scp173",
