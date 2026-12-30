@@ -1,15 +1,23 @@
-﻿RoadLoader 1.3.1  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.4.0  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
 
 在线仓库 https://dengjunhe.github.io/RoadLoaderHub/
-点击「在线仓库」可搜索并下载安装。管理器仅在你打开仓库或点击下载时请求目录和文件。
+主窗口常驻「我的 MOD」和「在线仓库」两个页签。Ctrl + 1 / Ctrl + 2 切换，Ctrl + F 搜索，
+F5 刷新，Esc 返回上层。也可用 RoadLoader.exe --hub 直接打开仓库。启动本地页时不联网。
+按名称、ID、作者、移植者或快捷键查找，按分类、安装状态和收藏筛选。点卡片标题或截图
+看详情，点实机图放大。卡片上的提示和按键不会遮住详情原图。星标收藏保存在本机。
+点「下载安装」，完成后点「去勾选」，或打开详情确认启用。请先核对作者、依赖和版本。
+网络异常时可浏览上次成功同步的目录和已查看的图片，刷新成功后再安装。缓存和收藏位于
+RoadLoader/Hub 内，其中 favorites.txt 为收藏列表。可关闭启动器后删除 screenshots 缓存。
 下载经过 SHA-256 和包内清单校验，新安装的 MOD 默认关闭。校验只能确认文件与目录一致，
 不能证明脚本安全。同名目录不会覆盖。升级 MOD 前先停用、备份并移走旧目录。
-「上传 MOD」会打开网页。ZIP 上限为 100 MB（100 MiB，即 104,857,600 字节）。
+「投稿 MOD」可在启动器内预检 ZIP、选择分类、填写简介，自动读取包内 ID、作者和版本。
+核对后点「去 GitHub 确认」，在浏览器登录并提交。启动器不会自动上传文件，也不会保存
+GitHub 密码。可在投稿后的评论里附上有权公开的实机截图。ZIP 最大 100 MB（100 MiB）。
 25 MB 以内可附在 GitHub 投稿单中。超过 25 MB 时，上传到自己的公开 GitHub Release，
-把 ZIP 下载链接粘贴到投稿页。网页会生成带链接和校验值的投稿单。
+把 ZIP 下载直链粘贴到投稿页，生成含链接和校验值的投稿单。
 投稿附件公开可见，上架前由维护者人工审核。联网失败仍可在管理器导入本地 ZIP。
 
 单机玩法移植（从在线仓库单独下载，默认关闭）
@@ -18,7 +26,7 @@ B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.
 • Attach EVERYTHING，原作者 Kuri，移植者：Dengjunhe。Alt+K 固定或解除，Alt+Shift+K 撤销。
 这些是适配 new-test 的非官方玩法移植，功能与原版有差异。完整说明见各 MOD 目录的 README.md。
 
-从 1.0 至 1.3.0 升级
+从 1.0 至 1.3.1 升级
 关闭管理器和游戏，备份改动过的示例 MOD，然后将新版解压到原目录，覆盖同名文件。
 保留现有的 override.cfg 和 RoadLoader/enabled.txt，不需要重新勾选。
 原先由管理器写入的配置首行仍保留「; RoadLoader 1.0」作为兼容标记。
@@ -104,10 +112,18 @@ api.read_config() 与 api.save_config() 按插件 ID 保存 JSON 配置，单份
 
 English
 
-Browse the online Mod Hub to search and install catalog ZIPs. Hash and manifest
-checks verify consistency only. Review code before enabling. Submit via the website,
-attaching the same ZIP to the public GitHub issue for files up to 25 MB. For larger files,
-use a public GitHub Release download link. Releases require manual review.
+My mods and Mod Hub share a single window. Ctrl+1 and Ctrl+2 switch tabs.
+Use RoadLoader.exe --hub for direct access. My mods starts without network traffic.
+Search, filter by category or installation state, star favorites and enlarge screenshots.
+Click Install, then Manage. Mods remain disabled until you confirm that you trust them.
+Hash and manifest checks verify consistency only. Back up customized mods before
+moving existing folders for an update. Files are never silently overwritten.
+A cached catalog can be browsed offline. Refresh successfully before installing.
+Favorites and cached pictures are stored under RoadLoader/Hub on this machine.
+Submit checks a local ZIP and prepares a draft. Sign in and submit on GitHub in the
+browser. For files up to 25 MB attach the same ZIP to the public issue. For larger
+files use a public Release link. Add an in-game screenshot in a comment if desired.
+Submissions are public and reviewed by the maintainer.
 
 To upgrade, close the game and manager. Back up customized sample files, then
 extract the new package over the previous version. Keep override.cfg and enabled.txt.

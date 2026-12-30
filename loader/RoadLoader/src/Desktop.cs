@@ -89,7 +89,9 @@ partial class Manager {
         Btn("Loader").Content=installed?T("停用加载器","Disable loader"):T("启用加载器","Enable loader");
         Label("Status").Text=conflict?T("已有其他启动配置","Other config detected"):installed?T("加载器已启用","Loader enabled"):T("加载器未启用","Loader off");
         Find<System.Windows.Shapes.Ellipse>("Light").Fill=ColorOf(conflict?Warn:installed?Green:Cool);
-        Label("Count").Text=T("共 "+rows.Count+" 项  ·  已勾选 "+active.Count,rows.Count+" total  /  "+active.Count+" selected");
+        Label("Count").Text=rows.Count.ToString();
+        Label("Count").ToolTip=T("共 "+rows.Count+" 项，已勾选 "+active.Count,rows.Count+" mods, "+active.Count+" selected");
+        Btn("On").Content=T("已勾选 ","Selected ")+active.Count;
         int errors=rows.Count(r=>r.Error!=null);
         Btn("Problems").Content=T("需处理","Issues")+"  "+errors;
         Btn("None").IsEnabled=active.Count>0;
@@ -99,6 +101,7 @@ partial class Manager {
             T("自动保存，下次启动生效   ·   游戏内按 F8 查看状态","Auto-saved for next launch   /   F8 in game for status");
         Label("Hint").Foreground=ColorOf(conflict||errors>0?Gold:Cool);
         ApplyFilter();
+        UpdateLocalStates();
     }
     void ApplyFilter(){
         var names=new[]{"All","On","Problems"};
@@ -121,7 +124,7 @@ partial class Manager {
     }
     void SelectFilter(int mode){filter=mode;ApplyFilter();Find<ScrollViewer>("Scroller").ScrollToTop();}
     void Toggle(Row row){
-        if(!row.CanToggle)return;
+        if(installing || !row.CanToggle)return;
         if(row.Active!=Active().Contains(row.Id)){Refresh();return;}
         var ids=Active();
         if(!row.Active){
@@ -141,7 +144,9 @@ partial class Manager {
         return report;
     }
     void ImportMany(string[] files){
+        if(installing)return;
         var report=ImportFiles(files);
+        SelectPage(false);
         Search.Clear();filter=0;Refresh();
         MessageBox.Show(window,String.Join("\n",report.Take(12))+(report.Count>12?"\n…":"")+"\n\n"+T("新导入的 MOD 需手动开启。","New mods start disabled."),"RoadLoader");
     }
@@ -163,7 +168,23 @@ partial class Manager {
         Label("DropText").Text=T("松开以导入 MOD 压缩包","Release to import ZIP files");
         Label("Byline").Text=T("作者 Dengjunhe   ·   B 站主页","By Dengjunhe   ·   Bilibili");
         Wire("Author",null,()=>Open(Profile));Btn("Author").ToolTip=Profile;
-        Wire("Hub",T("在线仓库","Mod Hub"),ShowHub);
+        Label("HubLabel").Text=T("在线仓库","Mod Hub");
+        Wire("HomeTab",null,()=>SelectPage(false));
+        Wire("Hub",null,ShowHub);
+        Btn("Hub").ToolTip=T("搜索、收藏和安装 MOD   Ctrl+2","Browse and install mods   Ctrl+2");
+        Btn("HomeTab").ToolTip=T("管理本地 MOD   Ctrl+1","Manage installed mods   Ctrl+1");
+        window.SizeChanged+=(s,e)=>SizeBanner();
+        window.Closed+=(s,e)=>CloseHub();
+        window.Closing+=(s,e)=>{
+            if(installing){
+                e.Cancel=true;
+                if(Ask(T("有 MOD 正在安装。取消下载并退出？","A mod is being installed. Cancel and quit?"))){
+                    if(!installing){e.Cancel=false;return;}
+                    closeAfterInstall=true;
+                    StopHubWork();
+                }
+            }
+        };
         Wire("Folder",T("打开 MOD 目录","Mods folder"),()=>Open(Mods));
         Wire("Refresh",null,Refresh);Btn("Refresh").ToolTip=T("刷新  F5","Refresh  F5");
         Wire("Import",T("＋  导入 ZIP","＋  Import ZIP"),Browse);
@@ -186,16 +207,24 @@ partial class Manager {
             if((string)b.Tag=="switch")Run(()=>Toggle(r));else Run(()=>Open(r.Path));
         }));
         var mask=Find<Border>("DropMask");
-        window.PreviewDragOver+=(s,e)=>{bool ok=e.Data.GetDataPresent(DataFormats.FileDrop);e.Effects=ok?DragDropEffects.Copy:DragDropEffects.None;mask.Visibility=ok?Visibility.Visible:Visibility.Collapsed;e.Handled=true;};
+        window.PreviewDragOver+=(s,e)=>{bool ok=!installing&&!preparing&&e.Data.GetDataPresent(DataFormats.FileDrop);Label("DropText").Text=InSubmit?T("松开以检查投稿 ZIP","Drop a submission ZIP for review"):T("松开以导入 MOD 压缩包","Release to import ZIP files");e.Effects=ok?DragDropEffects.Copy:DragDropEffects.None;mask.Visibility=ok?Visibility.Visible:Visibility.Collapsed;e.Handled=true;};
         window.DragLeave+=(s,e)=>mask.Visibility=Visibility.Collapsed;
-        window.PreviewDrop+=(s,e)=>{mask.Visibility=Visibility.Collapsed;e.Handled=true;if(e.Data.GetDataPresent(DataFormats.FileDrop))Run(()=>ImportMany((string[])e.Data.GetData(DataFormats.FileDrop)));};
+        window.PreviewDrop+=(s,e)=>{mask.Visibility=Visibility.Collapsed;e.Handled=true;if(installing||preparing||!e.Data.GetDataPresent(DataFormats.FileDrop))return;
+            var files=(string[])e.Data.GetData(DataFormats.FileDrop);
+            if(InSubmit)Run(()=>CheckSubmission(files));else Run(()=>ImportMany(files));};
         window.PreviewKeyDown+=(s,e)=>{
-            if(e.Key==Key.F5)Run(Refresh);
+            if(Keyboard.Modifiers==ModifierKeys.Control && (e.Key==Key.D1||e.Key==Key.D2))
+                Run(()=>SelectPage(e.Key==Key.D2));
+            else if(onHub){
+                if(!HubKey(e.Key))return;
+            }
+            else if(e.Key==Key.F5)Run(Refresh);
             else if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){Search.Focus();Search.SelectAll();}
             else if(e.Key==Key.Escape){Search.Clear();SelectFilter(0);}
             else return;
             e.Handled=true;
         };
+        SelectPage(false);
         Run(Refresh);
     }
     static string DeveloperGuide(){
@@ -204,7 +233,7 @@ partial class Manager {
     }
     [STAThread] static int Main(string[] args){
         try{
-            if(args.Length>0){
+            if(args.Length>0 && args[0]!="--hub"){
                 switch(args[0]){
                     case "--install":Install();break;
                     case "--disable":RemoveLoader();break;
@@ -216,6 +245,7 @@ partial class Manager {
             }
             var app=new Application();
             var ui=new Manager();
+            if(args.Length>0)ui.window.ContentRendered+=(s,e)=>ui.Run(ui.ShowHub);
             return app.Run(ui.window);
         }catch(Exception ex){if(args.Length==0)MessageBox.Show(ex.GetBaseException().Message,"RoadLoader");else Console.Error.WriteLine(ex.Message);return 1;}
     }

@@ -1,4 +1,5 @@
 import {test} from 'node:test'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -26,6 +27,15 @@ test('Catalog, hashes and archive compatibility',async()=>{
    assert.equal(file.size,m.size)
    assert.ok(files('assets/'+m.cover+'.webp').length)
  }
+})
+test('In-game captures use content-addressed JPEGs and have separate hints',()=>{
+  for(const m of mods.filter(row=>row.screenshot)){
+    assert.match(m.screenshot,/^[a-f0-9]{64}$/)
+    const raw=files('screenshots/'+m.screenshot+'.jpg')
+    assert.ok(raw.length<=512*1024)
+    assert.equal(raw.readUInt16BE(0),0xffd8)
+    assert.equal(createHash('sha256').update(raw).digest('hex'),m.screenshot)
+  }
 })
 test('Only allow supported source pages and readable port credits',()=>{
  assert.equal(validCredits({}),true)
@@ -72,6 +82,9 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  globalThis.location={hash:''};globalThis.localStorage={getItem(){},setItem(){}}
  const big={...mods.find(m=>m.id==='road.fps'),id:'large.file',file:'large.file-1.0.0.zip',
    version:'1.0.0',issue:101,releaseTag:'mods-2',title:'Large file',size:MAX_ZIP}
+ delete big.screenshot
+ delete big.hotkey
+ delete big.caption
  globalThis.fetch=async url=>{
    assert.equal(url,'./catalog-v2.json')
    return {ok:true,json:async()=>[...mods,big]}
@@ -79,6 +92,11 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  await import('../docs/site.js')
  await new Promise(r=>setImmediate(r))
  assert.match(get('cards').innerHTML,/road.clock/)
+ assert.match(get('cards').innerHTML,/class="no-shot"/)
+ assert.doesNotMatch(get('cards').innerHTML,/assets\/desert\.webp/)
+ for(const m of mods.filter(r=>r.screenshot)){
+   assert.ok(get('cards').innerHTML.includes('screenshots/'+m.screenshot+'.jpg'))
+ }
  const direct='https://github.com/dengjunhe/RoadLoaderHub/releases/download/mods-2/large.file-1.0.0.zip'
  assert.ok(get('cards').innerHTML.includes(direct))
  location.hash='#mod/large.file';events.hashchange()

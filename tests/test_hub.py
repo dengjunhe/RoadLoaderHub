@@ -18,7 +18,7 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.3.1-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.4.0-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
         sdk=hub.SITE/'files'/'RoadLoader-SDK-v1.zip'
@@ -34,7 +34,11 @@ class Checks(unittest.TestCase):
             self.assertFalse({'override.cfg','RoadLoader/latest.log','RoadLoader/enabled.txt','TheLongDrive.exe'}.intersection(z.namelist()))
             self.assertIsNone(z.testzip())
             self.assertIn('RoadLoader.exe',z.namelist())
-            self.assertIn('RoadLoader/src/Hub.cs',z.namelist())
+            for name in ('Hub.cs','HubView.cs','Hub.xaml','Submit.cs','UI.xaml'):
+                self.assertIn('RoadLoader/src/'+name,z.namelist())
+            self.assertFalse(any(name.startswith('RoadLoader/Hub/') for name in z.namelist()))
+            self.assertTrue(z.read('RoadLoader/src/Hub.xaml').lstrip().startswith(b'<Grid'))
+            self.assertNotIn(b'hub.ShowDialog()',z.read('RoadLoader/src/Hub.cs'))
             for name in z.namelist():
                 if name=='RoadLoader.exe':continue
                 if name.startswith('RoadLoader/SDK/'):
@@ -43,12 +47,36 @@ class Checks(unittest.TestCase):
                     path=(hub.SITE if rel.startswith('assets/') else hub.SITE/'develop')/rel
                     raw=path.read_bytes()
                     if rel in ('index.html','studio.css'):
-                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=131',b'')
+                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=140',b'')
                     self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),raw.replace(b'\r\n',b'\n'),name)
                     continue
                 path=(hub.ROOT/'examples'/name[5:]) if name.startswith('Mods/') else hub.ROOT/'loader'/name
                 self.assertTrue(path.is_file(),name)
                 self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),path.read_bytes().replace(b'\r\n',b'\n'))
+    def test_real_screenshot_metadata(self):
+        import screenshot
+        original=hub.catalog()
+        example=next(r for r in original if 'screenshot' in r)
+        jpeg=(hub.SITE/'screenshots'/(example['screenshot']+'.jpg')).read_bytes()
+        hub.check_shot(example,jpeg)
+        hub.check_shot(dict())
+        for bad in [{'screenshot':'../local'}, {'caption':'no shot'}, dict(example,hotkey='X'*25),
+                    dict(example,caption='bad\nlabel'),dict(example,screenshot='a'*64)]:
+            with self.assertRaises(ValueError):
+                hub.check_shot(bad,jpeg)
+        with tempfile.TemporaryDirectory() as tmp,patch.object(hub,'SITE',Path(tmp)),patch.object(hub,'CATALOG',Path(tmp)/'catalog-v2.json'):
+            hub.CATALOG.write_bytes(hub.catalog_bytes(original))
+            old=hub.SITE/'catalog.json'
+            old.write_bytes(hub.catalog_bytes(hub.legacy_catalog(original)))
+            with self.assertRaises(ValueError):
+                screenshot.set_shot(example['id'],'0.0.0',jpeg)
+            row=screenshot.set_shot(example['id'],example['version'],jpeg,'显示时间','F6')
+            self.assertEqual(row['sha256'],example['sha256'])
+            self.assertEqual(row['screenshot'],hashlib.sha256(jpeg).hexdigest())
+            self.assertIn(row,hub.catalog())
+            self.assertEqual(json.loads(old.read_bytes()),hub.legacy_catalog(hub.catalog()))
+            self.assertEqual((hub.SITE/'screenshots'/(row['screenshot']+'.jpg')).read_bytes(),jpeg)
+
     def test_sdk_samples(self):
         for mid in ('demo.hello','demo.position','demo.fpslink'):
             with self.subTest(mid=mid):

@@ -4,7 +4,7 @@ from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 import hashlib
 
 root=Path(__file__).resolve().parents[2]
-release='1.3.1'
+release='1.4.0'
 base=root/'RoadLoader'
 web=root.parent/'docs'/'develop'
 installed=base/'SDK'
@@ -13,7 +13,7 @@ resources=['index.html','studio.css','kit.js','studio.js','README.txt',
 images=['assets/desert.webp','assets/logo.png']
 files=['RoadLoader.exe','RoadLoader/loader.gd','RoadLoader/README.txt',
        'RoadLoader/art/Desert.png','RoadLoader/art/RoadLoader.png','RoadLoader/art/RoadLoader.ico',
-       'RoadLoader/src/Hub.cs','RoadLoader/src/Hub.xaml','RoadLoader/src/UI.xaml','RoadLoader/src/Desktop.cs',
+       'RoadLoader/src/Hub.cs','RoadLoader/src/HubView.cs','RoadLoader/src/Submit.cs','RoadLoader/src/Hub.xaml','RoadLoader/src/UI.xaml','RoadLoader/src/Desktop.cs',
        'RoadLoader/src/IconMaker.cs','RoadLoader/src/Manager.cs','RoadLoader/src/build.ps1','RoadLoader/src/package.py',
        'Mods/road.fps/main.gd','Mods/road.fps/mod.json']
 
@@ -23,7 +23,7 @@ def offline_files():
         for name in images:
             data[name]=(web.parent/name).read_bytes()
         for name in ['index.html','studio.css']:
-            data[name]=data[name].replace(b'../assets/',b'assets/').replace(b'?v=131',b'')
+            data[name]=data[name].replace(b'../assets/',b'assets/').replace(b'?v=140',b'')
     else:
         data={n:(installed/n).read_bytes() for n in resources+images}
     assert b'apiVersion' in data['kit.js'] and release.encode() in data['index.html']

@@ -1,6 +1,6 @@
 # RoadLoader Hub · 长途旅行 MOD 仓库
 
-[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.1-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
+[浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.4.0-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
 
 ![RoadLoader 公路主题](docs/assets/desert.webp)
 
@@ -8,11 +8,20 @@
 
 ## 开始使用
 
-1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.3.1](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.3.1)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
+1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.4.0](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.4.0)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
 2. 运行 RoadLoader.exe，点击「启用加载器」。从「在线仓库」下载安装，或把本站下载的 MOD ZIP 拖进管理器。
 3. 确认来源可信后，勾选 MOD 和需要的依赖。下次从 Steam 启动时生效，游戏中按 **F8** 查看加载状态。
 
 MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件，不能保证内容安全。建议先在单人模式测试，联机兼容性未经验证。要恢复原版，从管理器停用加载器。
+
+## 在启动器里逛仓库
+
+按 **Ctrl + 2** 切到「在线仓库」，按 **Ctrl + 1** 切回「我的 MOD」。也能运行 `RoadLoader.exe --hub` 直接进入仓库。
+
+- 按名称、ID、作者、移植者和快捷键搜索，支持分类、安装状态、收藏筛选及排序。点标题或封面查看详情、依赖和来源，再点实机图可放大。
+- 点「下载安装」后默认关闭。点「去勾选」管理该 MOD，或在详情页核对后启用。已有同名目录会保留。
+- 首次同步后可离线查看目录和已缓存的截图。联网按 F5 刷新后再安装。星标保存在当前安装目录，不与浏览器收藏同步。
+- 「投稿 MOD」在本机预检 ZIP 并生成草稿。浏览器打开 GitHub 后，由投稿者检查附件并提交。
 
 ## 简体中文汉化
 
@@ -24,7 +33,7 @@ MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件�
 
 ## 写出第一个插件
 
-打开 [中文教程和插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)，或在 RoadLoader 1.3.1 中点「开发插件」。选「旅途问候」，填写你的 ID 和作者名，修改 `greet()` 里的问候语，点击「下载插件 ZIP」。把生成的 ZIP 拖进管理器，勾选后重启游戏。进入单机世界，按 **Alt+H** 查看自己的提示。
+打开 [中文教程和插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)，或在 RoadLoader 1.4.0 中点「开发插件」。选「旅途问候」，填写你的 ID 和作者名，修改 `greet()` 里的问候语，点击「下载插件 ZIP」。把生成的 ZIP 拖进管理器，勾选后重启游戏。进入单机世界，按 **Alt+H** 查看自己的提示。
 
 | 模板源码 | 学习内容 | 直接试用 |
 | --- | --- | --- |

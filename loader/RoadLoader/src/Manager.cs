@@ -19,7 +19,7 @@ using Microsoft.Win32;
 [assembly:AssemblyTitle("RoadLoader")]
 [assembly:AssemblyCompany("Dengjunhe")]
 [assembly:AssemblyProduct("RoadLoader")]
-[assembly:AssemblyVersion("1.3.1.0")]
+[assembly:AssemblyVersion("1.4.0.0")]
 
 partial class Manager {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
@@ -54,8 +54,13 @@ partial class Manager {
     static Manifest ReadMod(string path) {
         string file=Path.Combine(path,"mod.json");
         Check(File.Exists(file)&&new FileInfo(file).Length<=65536,"Missing or oversized mod.json");
-        var json=new JavaScriptSerializer();
-        var obj=json.DeserializeObject(File.ReadAllText(file,Utf)) as Dictionary<string,object>;
+        var m=ParseManifest(File.ReadAllText(file,Utf));
+        Check(File.Exists(Path.Combine(path,"main.gd")),"Missing main.gd");
+        return m;
+    }
+    static Manifest ParseManifest(string text){
+        var json=new JavaScriptSerializer{MaxJsonLength=65536,RecursionLimit=20};
+        var obj=json.DeserializeObject(text) as Dictionary<string,object>;
         Check(obj!=null && new[]{"id","name","version"}.All(k=>obj.ContainsKey(k)&&obj[k] is string),"Invalid mod.json");
         var m=new Manifest{id=(string)obj["id"],name=(string)obj["name"],version=(string)obj["version"],requires=new string[0]};
         if(obj.ContainsKey("apiVersion")){
@@ -77,7 +82,6 @@ partial class Manager {
             m.requires=deps.Cast<string>().ToArray();
         }
         Check(Valid(m.id)&&!String.IsNullOrWhiteSpace(m.name)&&!String.IsNullOrWhiteSpace(m.version),"Invalid id, name or version");
-        Check(File.Exists(Path.Combine(path,"main.gd")),"Missing main.gd");
         return m;
     }
     static void SafePart(string s) {

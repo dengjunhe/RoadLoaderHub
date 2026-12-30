@@ -97,6 +97,36 @@ def json_dict(pairs):
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+MAX_SHOT=512*1024
+
+def check_shot(row,blob=None):
+    """Validate a maintainer-selected JPEG. A catalog cannot supply an arbitrary image URL."""
+    if 'screenshot' not in row:
+        check('hotkey' not in row and 'caption' not in row,'请先添加已审核的游戏截图')
+        return
+    ident=row['screenshot']
+    check(isinstance(ident,str) and re.fullmatch(r'[a-f0-9]{64}',ident),'截图校验值无效')
+    for key,limit in [('caption',32),('hotkey',24)]:
+        if key in row:
+            check(clean(row[key],limit),'封面文字过长或含控制字符')
+    if blob is None:
+        return
+    check(len(blob)<=MAX_SHOT and digest(blob)==ident and blob.startswith(b'\xff\xd8') and blob.endswith(b'\xff\xd9'),
+          '截图应为 512 KiB 以内的 JPEG，内容须与目录一致')
+    p=2
+    while p+4<=len(blob) and blob[p]==255:
+        marker=blob[p+1]
+        n=int.from_bytes(blob[p+2:p+4],'big')
+        check(n>=2 and p+2+n<=len(blob),'截图结构有误')
+        if marker in (192,193,194):
+            h=int.from_bytes(blob[p+5:p+7],'big')
+            w=int.from_bytes(blob[p+7:p+9],'big')
+            check(n>=11 and 0<w<=1920 and 0<h<=1080,'截图最大为 1920 × 1080')
+            return
+        check(marker not in (0xe1,0xed),'请先移除 EXIF 和其他个人信息')
+        p+=n+2
+    raise ValueError('请使用标准 JPEG 截图')
+
 def api_fields(m):
     if 'apiVersion' not in m:
         return {}
@@ -220,6 +250,11 @@ def ensure_dependencies(mods):
             resolved.add(key)
             del pending[key]
 
+def catalog_bytes(rows):
+    payload=(json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode('utf8')
+    check(len(rows)<=2000 and len(payload)<=1024*1024,'目录超出加载器限制')
+    return payload
+
 def add(source,title,summary,category,owner,login,issue,cover='desert',date=None):
     check(clean(title,48) and clean(summary,120) and category in GROUPS,'请核对标题、简介和分类')
     m,files=read_zip(source)
@@ -249,8 +284,7 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
     else:
         rows.append(row)
     ensure_dependencies(rows)
-    payload=(json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode('utf8')
-    check(len(rows)<=2000 and len(payload)<=1024*1024,'目录超出加载器限制')
+    payload=catalog_bytes(rows)
     target.write_bytes(data)
     tmp=CATALOG.with_suffix('.tmp')
     legacy=SITE/'catalog.json'
@@ -260,7 +294,7 @@ def add(source,title,summary,category,owner,login,issue,cover='desert',date=None
     try:
         tmp.write_bytes(payload)
         if legacy!=CATALOG:
-            legacy_temp.write_text(json.dumps(legacy_catalog(rows),ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+            legacy_temp.write_bytes(catalog_bytes(legacy_catalog(rows)))
             os.replace(legacy_temp,legacy)
             changed=True
         os.replace(tmp,CATALOG)
@@ -282,6 +316,11 @@ def validate():
         check(json.loads((SITE/'catalog.json').read_text('utf8'))==legacy_catalog(rows),'旧版兼容目录未同步')
     for r in rows:
         validate_location(r)
+        check_shot(r)
+        if 'screenshot' in r:
+            image=SITE/'screenshots'/(r['screenshot']+'.jpg')
+            check(image.is_file() and image.stat().st_size<=MAX_SHOT,'缺少实机截图或图片过大')
+            check_shot(r,image.read_bytes())
         check(r['file']==r['id']+'-'+r['version']+'.zip' and valid_id(r['id']) and VERSION.fullmatch(r['version']),'记录文件名异常')
         check(re.fullmatch(r'[0-9a-f]{64}',r['sha256']),'目录 SHA-256 格式异常')
         api_fields(r)

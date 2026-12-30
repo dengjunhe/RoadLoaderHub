@@ -23,9 +23,18 @@ git status --short
 git diff -- docs/catalog-v2.json docs/catalog.json
 ```
 
-允许的分类为「界面显示」「实用工具」「辅助功能」「车辆」「地图」「其他」。封面默认使用公路图。若作者提供了获授权封面，可另存为 docs/assets/ 下的静态 WebP，并把记录的 cover 改为对应文件名（不带后缀）。原附件指纹为 sourceSha256。维护工具移除 ZIP 附加元数据、统一根目录并重新打包，因此玩家校验的是 sha256。
+允许的分类为「界面显示」「实用工具」「辅助功能」「车辆」「地图」「其他」。封面只选用当前版本的实机截图。无图时保留名称与分类。原附件指纹为 sourceSha256。维护工具移除 ZIP 附加元数据、统一根目录并重新打包，因此玩家校验的是 sha256。
 
-4. 先核对发布位置。普通包在 `docs/files`，大包在 `.review/packages`。小包按下方示例提交。大包请先完成下节的 Release 上传与校验，只提交两份目录。两个目录必须在同一提交中更新。
+4. 可在审核面板选择实机截图，也可以在本地已更新的目录中用下面的命令添加。只采用亲自测试或有分发许可的实机画面，避开账号、聊天、房间号和存档列表。建议 16∶9，JPEG 最大 1920 × 1080，512 KiB。先清除元数据。功能提示和按键会叠加在卡片上，原图不烧录文字。新版本要重新核对截图。
+
+```powershell
+python tools/screenshot.py yourname.hello 1.0.0 .review/game.jpg --caption "打开面板" --hotkey "Alt+H"
+python tools/hub.py check
+```
+
+同时提交命令输出对应的 `docs/screenshots/<校验值>.jpg` 和两份目录。旧字段 `cover` 只用于旧版兼容。实机图单独保存，不影响 ZIP 指纹。
+
+5. 先核对发布位置。普通包在 `docs/files`，大包在 `.review/packages`。小包按下方示例提交。大包请先完成下节的 Release 上传与校验，只提交两份目录。两个目录必须在同一提交中更新。
 
 ```powershell
 git add -- docs/catalog-v2.json docs/catalog.json docs/files/yourname.hello-1.0.0.zip

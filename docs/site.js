@@ -1,5 +1,5 @@
-import {checkZip,validCredits,MAX_ZIP} from './check.js?v=131'
-import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=131'
+import {checkZip,validCredits,MAX_ZIP} from './check.js?v=140'
+import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=140'
 const $=id=>document.getElementById(id)
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
 const packageHref=m=>m.releaseTag?repo+'/releases/download/'+m.releaseTag+'/'+m.file:'files/'+m.file
@@ -29,6 +29,17 @@ function reset(){
   if(savedOnly)location.hash='browse'
   render()
 }
+// Only show reviewed in-game captures. Missing images use a neutral category label.
+function photoFor(m){
+  return typeof m.screenshot==='string'&&/^[0-9a-f]{64}$/.test(m.screenshot)?'screenshots/'+m.screenshot+'.jpg':null
+}
+function coverFor(m) {
+  const photo=photoFor(m)
+  const label=esc(m.caption||m.category)
+  return (photo?'<img loading="lazy" src="'+photo+'" alt="'+esc(m.title)+'实机截图" width="960" height="540">':
+    '<span class="no-shot">'+esc(m.title)+'</span>')+
+    '<span class="caption"><b>'+label+'</b>'+(photo&&m.hotkey?'<kbd>'+esc(m.hotkey)+'</kbd>':'')+'</span>'
+}
 function render(){
   if(!ready)return
   if(failed){
@@ -40,12 +51,15 @@ function render(){
   const categories=['全部',...new Set(items.map(m=>m.category))]
   $('filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'" data-group="'+esc(c)+'">'+esc(c)+(c==='全部'?'<span>'+selected.length+'</span>':'')+'</button>').join('')
   const q=$('q').value.toLowerCase().trim()
-  const list=selected.filter(m=>(category==='全部'||category===m.category)&&[m.title,m.id,m.summary,m.author,m.portedBy,m.category,m.login].join(' ').toLowerCase().includes(q))
-  list.sort((a,b)=>$('order').value==='size'?a.size-b.size:$('order').value==='title'?a.title.localeCompare(b.title,'zh-CN'):b.date.localeCompare(a.date))
+  const list=selected.filter(m=>(category==='全部'||category===m.category)&&[m.title,m.id,m.summary,m.author,m.portedBy,m.category,m.login,m.caption,m.hotkey].join(' ').toLowerCase().includes(q))
+  list.sort((a,b)=>$('order').value==='size'?a.size-b.size:$('order').value==='title'?a.title.localeCompare(b.title,'zh-CN'):b.date.localeCompare(a.date)||(b.issue||0)-(a.issue||0))
   $('cards').innerHTML=list.map(m=>`<article class="card">
-    <a class="cover" href="#mod/${m.id}" aria-label="${esc(m.title)}详情"><img src="assets/${m.cover}.webp" alt="" width="900" height="375"></a>
-    <button class="fav" data-fav="${m.id}" aria-label="${likes.has(m.id)?'取消收藏':'收藏'}${esc(m.title)}" aria-pressed="${likes.has(m.id)}">${icon('heart')}</button>
-    <div class="pad"><div class="headline"><h3><a class="title" href="#mod/${m.id}">${esc(m.title)}</a></h3><span class="version">v${esc(m.version)}</span></div>
+    <a class="cover" href="#mod/${m.id}" aria-label="${esc(m.title)}详情">${coverFor(m)}</a>
+    <div class="pad"><div class="headline">
+     <h3><a class="title" href="#mod/${m.id}">${esc(m.title)}</a></h3>
+     <button class="fav" data-fav="${m.id}" aria-label="${likes.has(m.id)?'取消收藏':'收藏'}${esc(m.title)}" aria-pressed="${likes.has(m.id)}">${icon('heart')}</button>
+    </div>
+    <div class="subline"><span class="version">v${esc(m.version)}</span><span>${esc(m.category)}</span><span>${size(m.size)}</span></div>
     <p>${esc(m.summary)}</p>
     <div class="meta"><div class="author">${icon('user')}<div class="credits">${m.portedBy?
     '<span>原作者：'+esc(m.author)+'</span><span class="porter">移植者：'+esc(m.portedBy)+'</span>':
@@ -63,16 +77,24 @@ $('order').onchange=render
 function detail(m){
   const deps=m.requires.map(k=>'<a href="#mod/'+esc(k)+'">'+esc(k)+'</a>').join('、')||'无需其他 MOD'
   const url=m.issue?repo+'/issues/'+m.issue:repo+'/tree/main/examples/'+m.id
-  $('info').innerHTML=`<img class="poster" src="assets/${m.cover}.webp" alt="">
+  const photo=photoFor(m)
+  $('info').innerHTML=`
     <div class="chips"><span class="chip">${esc(m.category)}</span><span class="version">v${esc(m.version)}</span></div>
-    <h2>${esc(m.title)}</h2><p>${esc(m.summary)}</p>
-    <dl><dt>${m.portedBy?'原作者':'作者'}</dt><dd>${esc(m.author)}${m.portedBy&&m.sourceUrl?' · <a href="'+esc(m.sourceUrl)+'" target="_blank" rel="noopener noreferrer">原作'+(m.originalVersion?' v'+esc(m.originalVersion):'')+'</a>':''}</dd>
+    <h2>${esc(m.title)}</h2>
+    <div class="detail-columns">
+     <div>
+      ${photo?'<a class="shot-link" href="'+photo+'" target="_blank" rel="noopener" aria-label="查看完整实机截图"><img class="poster" src="'+photo+'" alt="'+esc(m.title)+'实机截图"><span>查看实机大图 ↗</span></a>':''}
+      <p>${esc(m.summary)}</p>
+     </div>
+     <div><dl><dt>${m.portedBy?'原作者':'作者'}</dt><dd>${esc(m.author)}${m.portedBy&&m.sourceUrl?' · <a href="'+esc(m.sourceUrl)+'" target="_blank" rel="noopener noreferrer">原作'+(m.originalVersion?' v'+esc(m.originalVersion):'')+'</a>':''}</dd>
     ${m.portedBy?'<dt>移植者</dt><dd>'+esc(m.portedBy)+'</dd>':''}
     <dt>${m.portedBy?'移植版本':'项目'}</dt><dd><a href="${url}" target="_blank" rel="noopener">${m.issue?'查看投稿':m.portedBy?'使用说明与源码':'查看源码'}</a></dd>
     ${m.apiVersion===1?'<dt>插件接口</dt><dd><a href="develop/#api">API v1</a> · 需要 RoadLoader 1.3.0 或更新版本</dd>':''}<dt>MOD ID</dt><dd><code>${m.id}</code></dd><dt>发布时间</dt><dd>${esc(m.date)}</dd><dt>依赖</dt><dd>${deps}</dd>
     <dt>适用版本</dt><dd>new-test · Godot 4.8</dd><dt>文件大小</dt><dd>${size(m.size)}</dd></dl>
     <div class="hash"><code>SHA-256 &nbsp; ${m.sha256}</code><button id="copy" aria-label="复制校验值">${icon('copy')}</button></div>
-    <p class="warning">${m.portedBy&&m.id.startsWith('road.')?'非官方玩法移植，仅供单机使用，功能与旧版有差异。':''}${m.id==='road.fps'?'此 MOD 已随加载器附送。':''}下载后将 ZIP 拖进管理器，仅启用信任的脚本。</p>
+     </div>
+    </div>
+    <p class="warning">${m.portedBy&&m.id.startsWith('road.')?'非官方玩法移植，仅供单机使用，功能与旧版有差异。':''}${m.id==='road.fps'?'此 MOD 已随加载器附送。':''}可在启动器的「在线仓库」直接安装，或下载 ZIP 拖入「我的 MOD」。仅启用信任的脚本。</p>
     <div class="bottom"><a class="button hot" href="${packageHref(m)}" download>${icon('down')}下载 ZIP</a>
     <a href="#guide" class="subtle">安装指南</a><button id="share" class="subtle">复制链接</button></div>`
   for(const [element,value] of [['copy',m.sha256],['share',location.href]]){

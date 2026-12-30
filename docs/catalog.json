@@ -18,7 +18,10 @@
     "sourceSha256": "893e5b18707ca818ed39597df64fcc16efe8b8238f605decc5a2d15d6d555aa2",
     "portedBy": "Dengjunhe",
     "originalVersion": "4.0.1",
-    "sourceUrl": "https://tldworkshop.com/mods/m-ultitool?target=unity-stable"
+    "sourceUrl": "https://tldworkshop.com/mods/m-ultitool?target=unity-stable",
+    "screenshot": "839dd5b6ee469b9b2023a5e8d6428aa3a07aecdb28d5d27d0713a8c87385346b",
+    "caption": "生成物品与车辆",
+    "hotkey": "Alt+M"
   },
   {
     "id": "road.ai-traffic",
@@ -39,7 +42,10 @@
     "sourceSha256": "c43cc3efda7bc10f5f7e8dbded88330a813d33584c9a530bfc505210c6bcc693",
     "portedBy": "Dengjunhe",
     "originalVersion": "69.1",
-    "sourceUrl": "https://tldworkshop.com/mods/ai-traffic?target=unity-stable"
+    "sourceUrl": "https://tldworkshop.com/mods/ai-traffic?target=unity-stable",
+    "screenshot": "d5891769de02cc6b3bd567814dfea1b3295f440998c5e24f416581920ad1d579",
+    "caption": "让公路跑起双向车流",
+    "hotkey": "Alt+J"
   },
   {
     "id": "road.attach-everything",
@@ -60,7 +66,10 @@
     "sourceSha256": "a0e4f5f5cfa6ecda1db90e08de14594e7d72b3934fc62ab79bd62cd74ee6f16d",
     "portedBy": "Dengjunhe",
     "originalVersion": "2.11",
-    "sourceUrl": "https://tldworkshop.com/mods/attach-everything?target=unity-stable"
+    "sourceUrl": "https://tldworkshop.com/mods/attach-everything?target=unity-stable",
+    "screenshot": "bf9b642440acf62601e79d1a2604881c2df250b998ec364c0b639964789e10c6",
+    "caption": "固定车顶行李",
+    "hotkey": "Alt+K"
   },
   {
     "id": "road.fps",
@@ -78,7 +87,10 @@
     "file": "road.fps-1.0.0.zip",
     "size": 675,
     "sha256": "7ac2b27abac71615d9b7d28fd493d0b8eb5da9e7c8f8a71df828b93991363da9",
-    "sourceSha256": "7ac2b27abac71615d9b7d28fd493d0b8eb5da9e7c8f8a71df828b93991363da9"
+    "sourceSha256": "7ac2b27abac71615d9b7d28fd493d0b8eb5da9e7c8f8a71df828b93991363da9",
+    "screenshot": "6dadbfd71988f5fcb2aa8ee85b61bb1a4bd5cf66ee9865a13c94d88aa229e654",
+    "caption": "查看实时帧率",
+    "hotkey": "F7"
   },
   {
     "id": "road.clock",
@@ -96,7 +108,10 @@
     "file": "road.clock-1.0.0.zip",
     "size": 802,
     "sha256": "6f5b430ecb6c8662d30d1a9cae092d14806346a69d1498c9b8ead14e9e742b20",
-    "sourceSha256": "6f5b430ecb6c8662d30d1a9cae092d14806346a69d1498c9b8ead14e9e742b20"
+    "sourceSha256": "6f5b430ecb6c8662d30d1a9cae092d14806346a69d1498c9b8ead14e9e742b20",
+    "screenshot": "5a28171870be1f9c9f5a23d9cb28bdce1c926eda3331071be28091652ee32945",
+    "caption": "显示本地时间",
+    "hotkey": "F6"
   },
   {
     "id": "road.reticle",
@@ -114,7 +129,10 @@
     "file": "road.reticle-1.0.0.zip",
     "size": 737,
     "sha256": "d5dc0448af7e66c3b69de262d8e1949d1c40e6143cbd084b85381b4f09fd159f",
-    "sourceSha256": "d5dc0448af7e66c3b69de262d8e1949d1c40e6143cbd084b85381b4f09fd159f"
+    "sourceSha256": "d5dc0448af7e66c3b69de262d8e1949d1c40e6143cbd084b85381b4f09fd159f",
+    "screenshot": "9a491c8bd452b4cd28b6501d1152233ca1508bf8ca68f322c975205c892a1c9d",
+    "caption": "切换中心准星",
+    "hotkey": "F5"
   },
   {
     "id": "road.zh-cn",
@@ -133,7 +151,10 @@
     "size": 45707,
     "sha256": "164bf4edfeec9c5040640fc0ebc3baabd391312c529e631d67b7e85469da2622",
     "sourceSha256": "164bf4edfeec9c5040640fc0ebc3baabd391312c529e631d67b7e85469da2622",
-    "apiVersion": 1
+    "apiVersion": 1,
+    "screenshot": "c3462e4ab840ea1824f9164fbcd875568e05f54e2d9fb12b490c4b845abb0192",
+    "caption": "中英文随时切换",
+    "hotkey": "Ctrl+F10"
   },
   {
     "id": "profm.trainer",
@@ -147,11 +168,14 @@
     "issue": 1,
     "requires": [],
     "date": "2026-12-30",
-    "cover": "desert",
+    "cover": "trainer",
     "file": "profm.trainer-1.4.0.zip",
     "size": 35301,
     "sha256": "012e75b175b422677b068ac974fba9619ed2b0dfac38812dcf45d64f14db580b",
     "sourceSha256": "454e15f7cd7b315898779fa4e0ce26881770bd69c805bc0a7adcafb7c90a1077",
-    "apiVersion": 1
+    "apiVersion": 1,
+    "screenshot": "59cdab22f75184107098b6c5e3f54d0cd3a5fff8d71c49e8e9fb2c4e1d696c6d",
+    "caption": "打开单机助手",
+    "hotkey": "小键盘 *"
   }
 ]

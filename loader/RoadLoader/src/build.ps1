@@ -1,4 +1,4 @@
-param([string]$Out="RoadLoader.exe")
+﻿param([string]$Out="RoadLoader.exe")
 $ErrorActionPreference = "Stop"
 Push-Location (Join-Path $PSScriptRoot "..\..")
 try {
@@ -10,6 +10,6 @@ try {
     & $maker
     if ($LASTEXITCODE) { throw "Icon generation failed" }
     Remove-Item -LiteralPath $maker
-    & "$fw\csc.exe" @refs /target:winexe "/out:$Out" /reference:System.Web.Extensions.dll,System.IO.Compression.dll,System.IO.Compression.FileSystem.dll /win32icon:RoadLoader\art\RoadLoader.ico /resource:RoadLoader\art\RoadLoader.png,Icon.png /resource:RoadLoader\art\Desert.png,Desert.png /resource:RoadLoader\src\UI.xaml,UI.xaml RoadLoader\src\Manager.cs RoadLoader\src\Desktop.cs RoadLoader\src\Hub.cs /resource:RoadLoader\src\Hub.xaml,Hub.xaml
+    & "$fw\csc.exe" @refs /target:winexe "/out:$Out" /reference:System.Web.Extensions.dll,System.IO.Compression.dll,System.IO.Compression.FileSystem.dll /win32icon:RoadLoader\art\RoadLoader.ico /resource:RoadLoader\art\RoadLoader.png,Icon.png /resource:RoadLoader\art\Desert.png,Desert.png /resource:RoadLoader\src\UI.xaml,UI.xaml RoadLoader\src\Manager.cs RoadLoader\src\Desktop.cs RoadLoader\src\Hub.cs RoadLoader\src\HubView.cs RoadLoader\src\Submit.cs /resource:RoadLoader\src\Hub.xaml,Hub.xaml
     if ($LASTEXITCODE) { throw "Build failed" }
 } finally { Pop-Location }

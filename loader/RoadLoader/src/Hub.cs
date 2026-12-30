@@ -16,7 +16,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Markup;
+using System.Windows.Media.Imaging;
+using System.ComponentModel;
 
 partial class Manager {
     const string HubURL="https://dengjunhe.github.io/RoadLoaderHub/";
@@ -24,6 +25,11 @@ partial class Manager {
     const int LegacyMax=8*1024*1024;
     const int MaxPackage=100*1024*1024;
     public class Listing {
+        public string date {get;set;}
+        public string login {get;set;}
+        public string screenshot {get;set;}
+        public string caption {get;set;}
+        public string hotkey {get;set;}
         public string title {get;set;}
         public string summary {get;set;}
         public string author {get;set;}
@@ -69,6 +75,12 @@ partial class Manager {
             Check(m!=null&&Valid(m.id)&&seen.Add(m.id)&&m.version!=null&&Regex.IsMatch(m.version,@"\A[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}\z")&&m.file==m.id+"-"+m.version+".zip"&&m.sha256!=null&&Regex.IsMatch(m.sha256,@"\A[a-f0-9]{64}\z")&&ValidStorage(m)&&m.requires!=null&&m.requires.Length<=32&&m.requires.All(Valid)&&new[]{m.title,m.summary,m.author,m.category}.All(x=>!String.IsNullOrWhiteSpace(x)&&x.Length<=256&&x.All(c=>!Char.IsControl(c))),"Invalid catalog entry");
             Check(m.portedBy==null||(CreditText(m.portedBy,48)&&CreditText(m.author,48)
                 &&(m.originalVersion==null||CreditText(m.originalVersion,32))&&(m.sourceUrl==null||CreditText(m.sourceUrl,220))),"Invalid port credits");
+            Check((m.date==null||Regex.IsMatch(m.date,@"\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z")) &&
+                (m.issue==null||m.issue.Value>0) && (m.login==null||CreditText(m.login,64)),"Invalid publication information");
+            // Optional presentation metadata never provides a URL or a filesystem path.
+            if(!ValidShot(m.screenshot))m.screenshot=null;
+            if(!CreditText(m.caption,32))m.caption=null;
+            if(!CreditText(m.hotkey,24))m.hotkey=null;
             SafePart(m.id);
         }
         return all;
@@ -165,10 +177,11 @@ partial class Manager {
     }
     static byte[] RequestBytes(string part,int cap,CancellationToken cancel,bool release,Action<int> report) {
         bool catalog=part=="catalog-v2.json"||part=="catalog.json";
-        Check(cap>0&&cap<=(catalog?1024*1024:MaxPackage),"Invalid download limit");
+        bool image=Regex.IsMatch(part,@"\Ascreenshots/[a-f0-9]{64}\.jpg\z");
+        Check(cap>0&&cap<=(catalog?1024*1024:image?MaxShot:MaxPackage),"Invalid download limit");
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         Exception last=null;
-        foreach(var origin in release?new[]{"",""}:new[]{HubURL,HubURL,HubMirror}){
+        foreach(var origin in release?new[]{"",""}:image?new[]{HubURL,HubMirror}:new[]{HubURL,HubURL,HubMirror}){
             cancel.ThrowIfCancellationRequested();
             if(last!=null && cancel.WaitHandle.WaitOne(300))cancel.ThrowIfCancellationRequested();
             var url=new Uri(origin+part);
@@ -177,8 +190,8 @@ partial class Manager {
                     cancel.ThrowIfCancellationRequested();
                     var request=OpenRequest(url,release&&last!=null,cancel);
                     request.AllowAutoRedirect=false;
-                    request.Timeout=catalog?10000:30000;request.ReadWriteTimeout=catalog?10000:45000;
-                    request.UserAgent="RoadLoader/1.3.1";
+                    request.Timeout=image?5500:catalog?8500:30000;request.ReadWriteTimeout=image?6000:catalog?10000:45000;
+                    request.UserAgent="RoadLoader/1.4.0";
                     request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
                     using(cancel.Register(request.Abort))
                     using(var response=(HttpWebResponse)request.GetResponse()){
@@ -190,10 +203,11 @@ partial class Manager {
                             continue;
                         }
                         Check(status==200 && response.ContentLength<=cap,"Invalid response");
-                        if(!catalog&&response.ContentLength>=0)Check(response.ContentLength==cap,"Unexpected file size");
+                        if(!catalog&&!image&&response.ContentLength>=0)Check(response.ContentLength==cap,"Unexpected file size");
                         using(var input=response.GetResponseStream()){
-                            var data=Receive(input,cap,!catalog,cancel,report);
+                            var data=Receive(input,cap,!catalog&&!image,cancel,report);
                             if(catalog)DecodeCatalog(data);
+                            if(image)Check(Hash(data)==Path.GetFileNameWithoutExtension(part),"Invalid screenshot");
                             return data;
                         }
                     }
@@ -222,75 +236,55 @@ partial class Manager {
             return ImportChecked(tmp,mod,cancel);
         }finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
-    void ShowHub(){
-        Window hub;
-        using(var s=Resource("Hub.xaml"))hub=(Window)XamlReader.Load(s);
-        hub.Owner=window;hub.Icon=window.Icon;
-        hub.Resources.MergedDictionaries.Add(window.Resources);
-        hub.Height=Math.Min(hub.Height,SystemParameters.WorkArea.Height-30);
-        hub.Width=Math.Min(hub.Width,SystemParameters.WorkArea.Width-30);
-        var list=(ItemsControl)hub.FindName("Results");
-        var query=(TextBox)hub.FindName("Filter");
-        var message=(TextBlock)hub.FindName("Message");
-        var refresh=(Button)hub.FindName("Reload");
-        var submit=(Button)hub.FindName("Submit");
-        var web=(Button)hub.FindName("Website");
-        var close=(Button)hub.FindName("Back");
-        var cancel=new CancellationTokenSource();
-        Listing[] catalog=new Listing[0];
-        bool busy=false,loaded=false;
-        ((TextBlock)hub.FindName("HubTitle")).Text=T("在线 MOD 仓库","Online mods");
-        ((TextBlock)hub.FindName("SearchLabel")).Text=T("搜索","Search");
-        query.ToolTip=T("搜索名称、ID、分类、作者或移植者","Name, ID, category, author or porter");
-        refresh.Content=T("刷新","Refresh");submit.Content=T("上传 MOD","Submit mod");web.Content=T("网页版","Website");close.Content=T("返回","Back");
-        close.Click+=(s,e)=>hub.Close();
-        submit.Click+=(s,e)=>Run(()=>Open(HubURL+"#upload"));
-        web.Click+=(s,e)=>Run(()=>Open(HubURL));
-        hub.Closed+=(s,e)=>cancel.Cancel();
-        hub.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape)hub.Close();};
-        Action redraw=()=>{
-            var results=catalog.Where(m=>(m.title+" "+m.id+" "+m.category+" "+m.author+" "+m.portedBy+" "+m.summary).IndexOf(query.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0).ToList();
-            list.ItemsSource=results;
-            if(!busy&&loaded)message.Text=results.Count==0?T("没有匹配的 MOD","No matching mods"):
-                T("共 "+results.Count+" 项。下载后默认停用，请确认来源后再勾选。",results.Count+" results. New mods are disabled until you trust and enable them.");
-        };
-        Action<bool> loading=value=>{busy=value;list.IsEnabled=refresh.IsEnabled=query.IsEnabled=!value;};
-        Action reload=async ()=>{
-            if(busy)return;
-            loading(true);message.Text=T("正在读取 GitHub 仓库…","Loading GitHub catalog…");
-            try{
-                var data=await Task.Run(()=>DecodeCatalog(Fetch("catalog-v2.json",1024*1024,cancel.Token)));
-                if(cancel.IsCancellationRequested)return;
-                catalog=data;loaded=true;loading(false);redraw();
-            }catch(Exception ex){if(!cancel.IsCancellationRequested)message.Text=ex.Message;}
-            finally{loading(false);}
-        };
-        query.TextChanged+=(s,e)=>redraw();
-        refresh.Click+=(s,e)=>reload();
-        hub.ContentRendered+=(s,e)=>{if(!loaded&&!busy)reload();};
-        list.AddHandler(Button.ClickEvent,new RoutedEventHandler(async (s,e)=>{
-            var b=e.OriginalSource as Button;
-            var m=b==null?null:b.DataContext as Listing;
-            if(busy||m==null)return;
-            if((string)b.Tag=="detail"){Run(()=>Open(HubURL+"#mod/"+m.id));return;}
-            if(!m.Available)return;
-            loading(true);message.Text=T("正在下载并校验 ","Downloading and verifying ")+m.id+"…";
-            try{
-                IProgress<int> progress=new Progress<int>(p=>{
-                    if(busy&&!cancel.IsCancellationRequested)
-                        message.Text=m.id+"   ·   "+m.FileSize+"   ·   "+(p<100?T("下载中 ","Downloading ")+p+"%":T("正在校验并安装…","Verifying and installing…"));
-                });
-                var id=await Task.Run(()=>{
-                    var bytes=FetchPackage(m,cancel.Token,progress.Report);
-                    cancel.Token.ThrowIfCancellationRequested();
-                    return InstallDownloaded(m,bytes,cancel.Token);
-                });
-                if(cancel.IsCancellationRequested)return;
-                Refresh();loading(false);redraw();
-                message.Text=id+T(" 已安装。返回主界面，确认来源后勾选启用。"," installed. Return to enable it if trusted.");
-            }catch(Exception ex){if(!cancel.IsCancellationRequested)message.Text=ex.Message;}
-            finally{loading(false);}
-        }));
-        hub.ShowDialog();
+
+    const int MaxShot=512*1024;
+    static bool ValidShot(string key) {
+        return key!=null && Regex.IsMatch(key,@"\A[0-9a-f]{64}\z");
+    }
+    static readonly string HubHome=Path.Combine(Home,"Hub");
+    static readonly string IndexPath=Path.Combine(HubHome,"catalog-v2.json");
+    static readonly string FavoritesPath=Path.Combine(HubHome,"favorites.txt");
+    static byte[] TryRead(string path,int limit) {
+        try{
+            if(File.Exists(path)&&new FileInfo(path).Length<=limit)return File.ReadAllBytes(path);
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+        return null;
+    }
+    static bool WriteHubFile(string path,byte[] data) {
+        var tmp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            try {
+                File.WriteAllBytes(tmp,data);
+                if(File.Exists(path))File.Replace(tmp,path,null);
+                else File.Move(tmp,path);
+            }finally{if(File.Exists(tmp))File.Delete(tmp);}
+            return true;
+        }catch(IOException){}catch(UnauthorizedAccessException){}
+        return false;
+    }
+    static BitmapSource ReadShot(byte[] bytes,string digest) {
+        Check(bytes!=null&&bytes.Length>4&&bytes.Length<=MaxShot&&bytes[0]==0xff&&bytes[1]==0xd8&&Hash(bytes)==digest,"Invalid screenshot");
+        using(var stream=new MemoryStream(bytes,false)){
+            var decoder=new JpegBitmapDecoder(stream,BitmapCreateOptions.IgnoreColorProfile,BitmapCacheOption.OnDemand);
+            var frame=decoder.Frames[0];
+            Check(frame.PixelWidth>0&&frame.PixelHeight>0&&frame.PixelWidth<=1920&&frame.PixelHeight<=1080,"Invalid image dimensions");
+            var image=new WriteableBitmap(frame);
+            image.Freeze();
+            return image;
+        }
+    }
+    static BitmapSource LoadShot(string digest,bool online,CancellationToken token){
+        if(!ValidShot(digest))return null;
+        var path=Path.Combine(HubHome,"screenshots",digest+".jpg");
+        var cached=TryRead(path,MaxShot);
+        if(cached!=null&&Hash(cached)==digest)return ReadShot(cached,digest);
+        if(!online)return null;
+        token.ThrowIfCancellationRequested();
+        var data=Fetch("screenshots/"+digest+".jpg",MaxShot,token);
+        var shot=ReadShot(data,digest);
+        token.ThrowIfCancellationRequested();
+        WriteHubFile(path,data);
+        return shot;
     }
 }
