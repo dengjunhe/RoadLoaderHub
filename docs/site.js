@@ -1,5 +1,5 @@
-import {checkZip,validCredits,MAX_ZIP} from './check.js?v=140'
-import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=140'
+import {checkZip,validCredits,MAX_ZIP} from './check.js?v=141'
+import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=141'
 const $=id=>document.getElementById(id)
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
 const packageHref=m=>m.releaseTag?repo+'/releases/download/'+m.releaseTag+'/'+m.file:'files/'+m.file

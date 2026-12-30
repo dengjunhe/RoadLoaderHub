@@ -16,7 +16,6 @@ partial class Manager {
     const int IssueLimit=25000000;
     static readonly string[] Groups={"界面显示","实用工具","辅助功能","车辆","地图","其他"};
     static readonly string[] TextKinds={".gd",".json",".md",".txt",".csv",".tres",".tscn",".gdshader",".svg"};
-    static readonly string[] MediaKinds={".png",".jpg",".jpeg",".webp",".ogg",".wav"};
     sealed class Candidate {
         public Manifest Meta;
         public string Hash,FileName;
@@ -94,9 +93,8 @@ partial class Manager {
                     }
                     if(folder){Check(item.Length==0,"Invalid directory");continue;}
                     names.Add(name);
-                    var ext=Path.GetExtension(name).ToLowerInvariant();
-                    bool text=TextKinds.Contains(ext);
-                    Check(text||MediaKinds.Contains(ext),T("不允许的文件类型  ","Unsupported file  ")+name);
+                    // Non-text resources are streamed without decoding, regardless of suffix.
+                    bool text=TextKinds.Contains(Path.GetExtension(name).ToLowerInvariant());
                     Check(item.Length<=remaining,T("解压后不能超过 256 MiB。","Unpacked size exceeds 256 MiB."));
                     remaining-=item.Length;
                     bool meta=String.Equals(Path.GetFileName(name),"mod.json",StringComparison.OrdinalIgnoreCase);
@@ -204,7 +202,7 @@ partial class Manager {
         Connect("CopyDraft",T("复制正文","Copy body"),()=>Draft(false));
         HL("SubmitTitle").Text=T("投稿 MOD","Submit a mod");
         HL("PickTitle").Text=T("01   检查压缩包","01   Check your ZIP");
-        HL("PickHelp").Text=T("每次提交一个 MOD，ZIP 上限 100 MB。我们会在本机读取清单并计算 SHA-256。","One mod per ZIP, up to 100 MiB. The manifest and SHA-256 are checked locally.");
+        HL("PickHelp").Text=T("每个 ZIP 一个 MOD，上限 100 MB。支持 .b3d 等任意扩展名的资源。","One mod per ZIP, up to 100 MiB. Assets can use any extension, including .b3d.");
         HL("PublicNote").Text=T("投稿内容会公开。请先移除个人信息和无权分发的文件。维护者审核通过后上架。","Submissions are public. Remove private or unlicensed content. A maintainer reviews each submission.");
         HL("WriteTitle").Text=T("02   介绍你的 MOD","02   Describe your mod");
         HL("Describe").Text=T("功能简介与快捷键，最多 120 字","Features and hotkeys, up to 120 characters");

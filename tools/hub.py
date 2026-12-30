@@ -21,7 +21,8 @@ REPO = 'dengjunhe/RoadLoaderHub'
 ID = re.compile(r'[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*')
 VERSION = re.compile(r'(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})', re.ASCII)
 RESERVED = re.compile(r'(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\..*)?', re.I)
-TYPES = {'.gd','.json','.md','.txt','.png','.jpg','.jpeg','.webp','.ogg','.wav','.csv','.tres','.tscn','.gdshader','.svg'}
+# File suffixes identify text to decode, not the resources a MOD can include.
+TEXT_FILES = {'.gd','.json','.md','.txt','.tscn','.tres','.gdshader','.csv','.svg'}
 GROUPS = ['界面显示','实用工具','辅助功能','车辆','地图','其他']
 SIZE = 100*1024*1024
 EXPANDED = 256*1024*1024
@@ -172,13 +173,12 @@ def read_zip(blob):
             if f.is_dir():
                 check(not f.file_size,'目录项包含数据')
                 continue
-            check(Path(name).suffix.lower() in TYPES,'不允许此文件类型：'+name)
             total+=f.file_size
             check(total<=EXPANDED,'解压后不能超过 256 MiB')
             check(parts[-1].lower()!='mod.json' or f.file_size<=65536,'mod.json 过大')
             raw=z.read(f)
             check(len(raw)==f.file_size and not raw.startswith(b'MZ'),'文件长度异常或包含程序')
-            if Path(name).suffix.lower() in {'.gd','.json','.md','.txt','.tscn','.tres','.gdshader','.csv','.svg'}:
+            if Path(name).suffix.lower() in TEXT_FILES:
                 check(b'\x00' not in raw,'文本包含空字符')
                 raw.decode('utf-8')
             files[name]=raw

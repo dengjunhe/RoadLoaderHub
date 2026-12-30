@@ -96,7 +96,7 @@ export async function checkZip(file,{progress=()=>{},signal}={}){
     const from=offset+30+localN+u16(offset+28)
     fail(from+len<=start)
     if(name.endsWith('/')){fail(size===0);continue}
-    fail(/\.(gd|json|md|txt|png|jpg|jpeg|webp|ogg|wav|csv|tres|tscn|gdshader|svg)$/i.test(name),'不支持的文件类型：'+name)
+    // Arbitrary asset names are allowed. All bytes still go through size and CRC checks.
     total+=size
     fail(total<=MAX_EXPANDED,'解压后不能超过 256 MiB。')
     if(/(^|\/)mod\.json$/i.test(name))fail(size<=65536,'mod.json 超过 64 KiB。')
@@ -107,6 +107,12 @@ export async function checkZip(file,{progress=()=>{},signal}={}){
 
   }
   fail(p===end)
+  const paths=new Set([...files.keys()].map(path=>path.toLowerCase()))
+  for(const path of paths){
+    for(let j=path.indexOf('/');j>=0;j=path.indexOf('/',j+1)){
+      fail(!paths.has(path.slice(0,j)),'文件和文件夹同名，请检查压缩包内的路径。')
+    }
+  }
   const manifests=[...files.keys()].filter(n=>/(^|\/)mod\.json$/i.test(n))
   fail(manifests.length===1,'请放入一个 mod.json，每个 ZIP 只能有一个 MOD。')
   const root=manifests[0].slice(0,-8)

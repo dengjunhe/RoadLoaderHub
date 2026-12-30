@@ -42,13 +42,19 @@ test('Only allow supported source pages and readable port credits',()=>{
  for(const sourceUrl of ['javascript:foo','https://tldworkshop.com.example/mods/foo','http://tldworkshop.com/mods/foo','https://tldworkshop.com/mods/foo?redirect=abc'])assert.equal(validCredits({portedBy:'X',sourceUrl}),false)
  for(const portedBy of ['',null,12,' A','a\nb'])assert.equal(validCredits({portedBy}),false)
 })
-test('Reject over-limit ZIP, invalid paths, binary files and corrupted archives',async()=>{
+test('Model, unknown extension and extensionless data are kept in the submission hash',async()=>{
+ const f=mock(',"assets/model/173_2.b3d":b"BB3D"+bytes([4,0,0,0,1,0,0,0]),"assets/texture.NEW":bytes([0,255,128]),"assets/raw":bytes([0,128])')
+ const checked=await checkZip(f)
+ assert.equal(checked.id,'test.one')
+ assert.equal(checked.hash,createHash('sha256').update(new Uint8Array(await f.arrayBuffer())).digest('hex'))
+})
+test('Reject over-limit ZIP, invalid paths, executable contents and corrupted archives',async()=>{
  await assert.rejects(checkZip(new File(['no'],'a.zip')))
  assert.equal(MAX_ZIP,104857600)
  assert.equal(MAX_EXPANDED,268435456)
  await assert.rejects(checkZip({name:'x.zip',size:MAX_ZIP+1,arrayBuffer(){assert.fail('read oversized file')}}),/100 MB/)
  await assert.rejects(checkZip({name:'x.zip',size:MAX_ZIP,arrayBuffer(){throw Error('Reading ZIP')}}),/Reading ZIP/)
- for(const extra of [',"../out.gd":b"x"',',"a.exe":b"x"',',"m.dll":b"x"',',"MAIN.gd":b"bad"',',"x.png":b"MZ"']){
+ for(const extra of [',"../out.gd":b"x"',',"a.exe":b"MZ"',',"m.dll":b"MZ"',',"asset.b3d":b"MZ"',',"assets":b"x","assets/model/173_2.b3d":b"x"',',"MAIN.gd":b"bad"',',"x.png":b"MZ"']){
    await assert.rejects(checkZip(mock(extra)))
  }
  const buf=files('files/'+mods[0].file);buf[56]^=1

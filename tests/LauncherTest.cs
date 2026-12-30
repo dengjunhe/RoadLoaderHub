@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Globalization;
+using System.IO.Compression;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -99,8 +100,32 @@ class LauncherTest {
         Check((string)Invoke("InstallListing",first,zip)==target,"Install reviewed bytes");
         Invoke("Refresh");
         Check((bool)Prop(card,"Present")&&!File.Exists("RoadLoader/enabled.txt"),"Installed, never auto-enabled");
+        const string model="assets/model/173_2.b3d";
+        byte[] data3d={66,66,51,68,4,0,0,0,1,0,0,0};
+        var demo=Path.Combine(docs,"develop/samples/demo.hello.zip");
+        foreach(var test in new[]{"resources.zip","blocked.zip"}){
+            File.Copy(demo,test);
+            using(var z=ZipFile.Open(test,ZipArchiveMode.Update)){
+                using(var output=z.CreateEntry(model).Open()){
+                    var bytes=test=="resources.zip"?data3d:new byte[]{77,90,0,0};
+                    output.Write(bytes,0,bytes.Length);
+                }
+                foreach(var n in new[]{"assets/texture.Xsz","assets/raw"})
+                    using(var output=z.CreateEntry(n).Open())output.Write(new byte[]{0,255},0,2);
+            }
+        }
+        Check(Invoke("InspectZip","resources.zip",CancellationToken.None)!=null,"Custom resource preflight");
+        rejected=false;
+        try{Invoke("InspectZip","blocked.zip",CancellationToken.None);}
+        catch(TargetInvocationException e){rejected=e.GetBaseException() is InvalidDataException;}
+        Check(rejected,"Detect executable contents inside a model");
+        Check((string)Invoke("Import","resources.zip",null)=="demo.hello" &&
+              File.ReadAllBytes("Mods/demo.hello/"+model).SequenceEqual(data3d) &&
+              File.ReadAllBytes("Mods/demo.hello/assets/raw").SequenceEqual(new byte[]{0,255}) &&
+              File.ReadAllBytes("Mods/demo.hello/assets/texture.Xsz").SequenceEqual(new byte[]{0,255}),
+              "Preserve B3D and unknown assets on import");
         Invoke("SubmissionView",true);
-        Invoke("CheckSubmission",(object)new[]{Path.Combine(docs,"develop/samples/demo.hello.zip")});
+        Invoke("CheckSubmission",(object)new[]{Path.GetFullPath("resources.zip")});
         Wait();
         Check(Field("candidate")!=null&&!Control<Button>("Draft").IsEnabled,"Submission consent");
         var text=(string[])Invoke("PrepareDraft",Field("candidate"),"其他","Smoke test","");

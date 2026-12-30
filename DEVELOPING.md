@@ -4,7 +4,7 @@
 
 ## 先跑一个例子
 
-准备 Windows x64、Steam 的 **new-test** 分支和 [RoadLoader 1.4.0](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.4.0)。关闭游戏并备份存档。将加载器完整解压到 `TheLongDrive.exe` 旁边，运行 `RoadLoader.exe` 并启用加载器。
+准备 Windows x64、Steam 的 **new-test** 分支和 [RoadLoader 1.4.1](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.4.1)。关闭游戏并备份存档。将加载器完整解压到 `TheLongDrive.exe` 旁边，运行 `RoadLoader.exe` 并启用加载器。
 
 1. 点击「开发插件」或打开 [在线插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)。选「旅途问候」，把 ID 改成自己的英文前缀加插件名，填写作者和名称。
 2. 在 `main.gd` 中找到 `func greet()`，把「旅途愉快！」替换为你想说的话。保留引号、`%d` 和末尾的 `% count`，它们负责插入问候次数。

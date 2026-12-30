@@ -2,7 +2,7 @@ RoadLoader 开发套件 · API v1
 作者 Dengjunhe    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 
 1. 保持目录完整，用浏览器打开 index.html，离线也可以编辑和生成插件。
-2. 请在 Windows 上安装 RoadLoader 1.4.0 或更新版本。将生成的插件 ZIP 拖进管理器，手动勾选，再从 Steam 进入 new-test 单机世界。
+2. 请在 Windows 上安装 RoadLoader 1.4.1 或更新版本。将生成的插件 ZIP 拖进管理器，手动勾选，再从 Steam 进入 new-test 单机世界。
 3. 开发套件是教程和模板的合集，不要把整个 SDK 压缩包当作一个 MOD 导入。
 
 直接体验请从 samples 目录选一个 ZIP 导入。解压该文件就能看到 mod.json 和 main.gd。

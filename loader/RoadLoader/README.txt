@@ -1,4 +1,4 @@
-﻿RoadLoader 1.4.0  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.4.1  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
@@ -54,6 +54,7 @@ GitHub 密码。可在投稿后的评论里附上有权公开的实机截图。Z
 5. 将其他 RoadLoader 格式的 ZIP 拖进窗口，或点击「导入 ZIP」，然后勾选。
    ZIP 根目录或唯一一层子目录下须有 mod.json 和 main.gd。每包一个 MOD，
    压缩包最多 100 MiB，解压后最多 256 MiB。本地导入最多 4096 项，投稿最多 512 项。
+   投稿时可以保留 .b3d 等模型和其他资源的原扩展名，文件不必改名。
    在线仓库中的大包从 RoadLoaderHub 的 GitHub Release 下载。新导入的 MOD 默认停用。
    手动安装时放在 Mods/<id>/，点击刷新。请先取消勾选再移走或替换旧目录，
    以免同一 ID 的新文件沿用原有勾选。管理器不会覆盖同名 MOD。
@@ -149,6 +150,7 @@ Drag a ZIP onto the manager or use Import ZIP, then check the new mod.
 Changes apply on next launch. ZIPs need mod.json and main.gd at the root or inside
 a single folder. Up to 100 MiB per ZIP and 256 MiB unpacked. Local imports allow 4096
 entries, community submissions 512. Existing folders are never overwritten.
+Keep original asset names, including .b3d models and extensionless resources.
 For manual installs use Mods/<id>/ and Refresh. Uncheck before removing or replacing.
 Install and check required IDs separately. Missing or cyclic dependencies are skipped.
 

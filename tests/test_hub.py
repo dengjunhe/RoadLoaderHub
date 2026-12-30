@@ -18,7 +18,7 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.4.0-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.4.1-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
         sdk=hub.SITE/'files'/'RoadLoader-SDK-v1.zip'
@@ -47,7 +47,7 @@ class Checks(unittest.TestCase):
                     path=(hub.SITE if rel.startswith('assets/') else hub.SITE/'develop')/rel
                     raw=path.read_bytes()
                     if rel in ('index.html','studio.css'):
-                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=140',b'')
+                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=141',b'')
                     self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),raw.replace(b'\r\n',b'\n'),name)
                     continue
                 path=(hub.ROOT/'examples'/name[5:]) if name.startswith('Mods/') else hub.ROOT/'loader'/name
@@ -137,10 +137,22 @@ class Checks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 hub.read_zip(hub.archive({'mod.json':json.dumps({**m,**bad}).encode(),'main.gd':b'extends Node'}))
     def test_unsafe(self):
-        for name in ['../evil.gd','/root.gd','CON.txt','sub/aux.txt','folder/../b.txt','a.exe','a.cmd','a.zip','MAIN.gd','.env','x.dll','sub/mod.json','A:stream.txt','a.json/a.gd']:
+        for name in ['../evil.gd','/root.gd','CON.txt','sub/aux.txt','folder/../b.txt','MAIN.gd','.env','sub/mod.json','A:stream.txt','a.json/a.gd']:
             with self.subTest(name=name):
                 with self.assertRaises(ValueError):
                     hub.read_zip(package(extra={name:b'a','a.json':b'{}'}))
+    def test_resource_names_and_content(self):
+        assets={'assets/model/173_2.b3d':b'BB3D\x04\0\0\0\x01\0\0\0',
+                'assets/new.Format':b'\0\xff\x80', 'assets/no_suffix':b'\x81\0'}
+        m, files=hub.read_zip(package(extra=assets))
+        nested=hub.archive({'folder/'+n:b for n,b in files.items()})
+        self.assertEqual(hub.read_zip(nested),(m,files))
+        self.assertEqual({n:files[n] for n in assets},assets)
+        for name in ('bad.exe','bad.dll','assets/model/fake.b3d','no_suffix'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError,'包含程序'):
+                hub.read_zip(package(extra={name:b'MZ\0\0'}))
+        with self.assertRaisesRegex(ValueError,'文件和目录同名'):
+            hub.read_zip(package(extra={'assets':b'x',**assets}))
     def test_original_backslash(self):
         # Windows normalizes backslashes when writing a ZipInfo. Test the actual on-disk name.
         blob=package(extra={'x/hello.txt':b'content'}).replace(b'x/hello.txt',b'x\\hello.txt')

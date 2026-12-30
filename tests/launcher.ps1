@@ -6,12 +6,12 @@ $parent=(Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path.TrimEnd('\')
 $work=Join-Path $parent ("RoadLoaderQA-"+[guid]::NewGuid().ToString('N'))
 $folder=New-Item -ItemType Directory -Path $work
 try {
-    $zip=Join-Path $docs 'files\RoadLoader-1.4.0-win64.zip'
+    $zip=Join-Path $docs 'files\RoadLoader-1.4.1-win64.zip'
     Expand-Archive -LiteralPath $zip -DestinationPath $work
     $cache=New-Item -ItemType Directory -Path (Join-Path $work 'RoadLoader\Hub')
     Copy-Item -LiteralPath (Join-Path $docs 'screenshots') -Recurse -Destination $cache.FullName
     $fw="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-    & "$fw\csc.exe" /nologo "/lib:$fw\WPF" /reference:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll "/out:$work\Probe.exe" (Join-Path $PSScriptRoot 'LauncherTest.cs')
+    & "$fw\csc.exe" /nologo "/lib:$fw\WPF" /reference:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll,System.IO.Compression.dll,System.IO.Compression.FileSystem.dll "/out:$work\Probe.exe" (Join-Path $PSScriptRoot 'LauncherTest.cs')
     if($LASTEXITCODE){throw 'Test compile failed'}
     Push-Location -LiteralPath $work
     try {
