@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="54" viewBox="0 0 104 54">
+<title>RoadLoader Hub</title>
+<path fill="#ff873d" d="M1 11h102l-6 7H7zm9 10h84l-6 7H16zm9 10h66l-6 7H25z"/>
+<circle cx="52" cy="27" r="27" fill="#1b2423"/>
+<circle cx="52" cy="27" r="23.5" stroke="#fff1ce" stroke-width="3" fill="#1b2423"/>
+<path fill="#ff873d" d="M34 26a18 18 0 0 1 36 0zm1 3h10l-3 3h-6zm24 0h10l-1 3h-6z"/>
+<path fill="#fff1ce" d="M48 29 42.4 48.5a23.5 23.5 0 0 1-5.8-3.7zM56 29l5.6 19.5a23.5 23.5 0 0 0 5.8-3.7zM51 38h2l1 8h-4zm.6-8h.8l.3 5h-1.4z"/>
+</svg>

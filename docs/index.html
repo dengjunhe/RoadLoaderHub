@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="长途旅行 The Long Drive 的 RoadLoader 社区 MOD 仓库，浏览、下载和投稿适用于 new-test 的 GDScript MOD。">
-<meta name="theme-color" content="#0c151d">
+<meta name="theme-color" content="#171f1e">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="site.css?v=141">
+<link rel="icon" type="image/svg+xml" href="assets/wheel.svg">
+<link rel="preload" href="assets/road-trip.webp" as="image">
+<script src="theme.js?v=garage1"></script>
+<link rel="stylesheet" href="site.css?v=garage1">
 <title>长途旅行 MOD 仓库 · RoadLoader Hub</title>
-<script type="module" src="site.js?v=141"></script>
+<script type="module" src="site.js?v=garage1"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -18,44 +21,72 @@
 <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0L18 6"/></symbol>
 <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 00-3.63 22.4c.57.11.78-.25.78-.55v-2.16c-3.2.69-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.27-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18a11.13 11.13 0 015.75 0c2.19-1.49 3.15-1.18 3.15-1.18.64 1.59.24 2.77.12 3.06a4.5 4.5 0 011.19 3.1c0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.16c0 .3.21.67.79.55A11.5 11.5 0 0012 .8Z"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0116 0v1"/></symbol>
 <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13Z"/></symbol>
-<symbol id="book" viewBox="0 0 24 24"><path d="M3 4h6q3 0 3 3v14q0-3-3-3H3zm18 0h-6q-3 0-3 3v14q0-3 3-3h6z"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="zip" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM10 2v3h2v3h-2v3h2v3h-2v3h3v-3"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-5-1 3-3a4.3 4.3 0 0 1 6 6l-3 3m-2 2-3 3a4.3 4.3 0 0 1-6-6l3-3"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
 </svg>
-<header><div class="wrap bar">
-<a class="brand" href="./"><img src="assets/logo.png" width="42" height="42" alt="">RoadLoader <b>Hub</b></a>
-<nav aria-label="主导航"><a class="current" href="#browse">探索 MOD</a><a href="#guide">安装指南</a><a href="#saved" id="favorites">我的收藏</a><a href="develop/">开发插件</a></nav>
-<div class="actions"><a class="repo" href="https://github.com/dengjunhe/RoadLoaderHub" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg><use href="#git"/></svg><span>GitHub</span></a>
-<a class="button hot" href="#upload"><svg><use href="#up"/></svg>上传 MOD</a></div>
-</div></header>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="RoadLoader Hub 首页">
+      <img src="assets/hub.svg" width="72" height="38" alt="">
+      <span>RoadLoader <b>Hub</b></span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#browse" id="all-mods" class="current">浏览 MOD</a>
+      <a href="#saved" id="favorites" title="仅保存在本浏览器">我的收藏</a>
+      <a href="#guide">安装指南</a>
+      <a href="develop/">开发插件</a>
+    </nav>
+    <div class="actions">
+      <button id="theme" type="button" aria-label="浅色模式" aria-pressed="false" title="切换浅色模式" hidden><svg><use href="#sun"/></svg><svg><use href="#moon"/></svg></button>
+      <a class="repo" href="https://github.com/dengjunhe/RoadLoaderHub" target="_blank" rel="noopener" aria-label="GitHub 仓库"><svg><use href="#git"/></svg><span>GitHub</span></a>
+      <a class="button hot" href="#upload"><svg><use href="#up"/></svg>上传 MOD</a>
+    </div>
+  </div>
+</header>
 <main class="wrap">
-<section class="hero">
-<div class="hero-content">
-<div class="kicker"><span></span>THE LONG DRIVE</div>
-<h1>长途旅行 <em>MOD</em> 仓库</h1>
-<p>为 Steam <strong>new-test</strong> 分支打造的玩家社区</p>
-<div class="hero-links">
-<a class="button primary" href="files/RoadLoader-1.4.1-win64.zip" download><svg><use href="#down"/></svg>下载 RoadLoader <small>v1.4.1</small></a>
-<a class="help" href="#guide"><svg><use href="#book"/></svg>安装指南</a>
-</div>
-</div></section>
-<section id="browse" aria-label="MOD 列表">
-<div class="tools">
-<div class="filters" id="filters" aria-label="分类"></div>
-<div class="search-row"><label class="search"><svg><use href="#find"/></svg><input type="search" id="q" placeholder="搜索名称、作者、ID 或快捷键" maxlength="80" aria-label="搜索名称、作者、ID 或快捷键"></label>
-<label class="sort"><select id="order" aria-label="排序"><option value="date">最新更新</option><option value="title">按名称</option><option value="size">体积最小</option></select></label></div>
-</div>
-<div class="cards" id="cards" aria-live="polite"><div class="notice">正在读取仓库…</div></div>
-<noscript><p>请开启 JavaScript，或在 <a href="https://github.com/dengjunhe/RoadLoaderHub/tree/main/docs/files">GitHub 文件目录</a>下载 ZIP。</p></noscript>
+  <section class="mast" aria-labelledby="game">
+    <h1 id="game">长途旅行 <span>MOD</span> 仓库</h1>
+    <p>The Long Drive <span>·</span> Steam <b>new-test</b> <span>·</span> Windows x64</p>
+    <div class="get-loader">
+      <a class="button primary" href="files/RoadLoader-1.4.1-win64.zip" download><svg><use href="#down"/></svg>下载 RoadLoader <small>v1.4.1</small></a>
+      <a class="release" href="https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.4.1" target="_blank" rel="noopener">更新记录<svg><use href="#external"/></svg></a>
+    </div>
+  </section>
+  <section id="browse" aria-label="MOD 列表">
+    <div class="tools">
+      <div class="filters" role="group" id="filters" aria-label="分类"></div>
+      <div class="search-row">
+        <label class="search">
+          <svg><use href="#find"/></svg>
+          <input type="search" id="q" placeholder="搜索 MOD、作者或快捷键" maxlength="80" aria-label="搜索名称、作者、ID 或快捷键" aria-keyshortcuts="/ Control+k" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+        </label>
+        <label class="sort"><select id="order" aria-label="排序"><option value="date">最近更新</option><option value="title">按名称</option><option value="size">体积最小</option></select></label>
+        <div class="views" id="views" role="group" aria-label="切换视图">
+          <button data-view="grid" title="网格视图" aria-label="网格视图" aria-pressed="true"><svg><use href="#grid"/></svg></button>
+          <button data-view="list" title="列表视图" aria-label="列表视图" aria-pressed="false"><svg><use href="#list"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="match" id="match" hidden><span id="result" role="status"></span><button id="reset">清除筛选</button></div>
+    <div class="cards" data-view="grid" id="cards" aria-busy="true"><div class="notice">正在读取仓库…</div></div>
+    <noscript><p>请开启 JavaScript，或在 <a href="https://github.com/dengjunhe/RoadLoaderHub/tree/main/docs/files">GitHub 文件目录</a>下载 ZIP。</p></noscript>
 </section>
 <footer><span>RoadLoader Hub · 非官方玩家项目</span><a href="https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0" rel="noopener" target="_blank">Dengjunhe 的 B 站主页</a><a href="https://github.com/dengjunhe/RoadLoaderHub/issues" target="_blank" rel="noopener">投稿记录与反馈</a><a href="#guide">兼容与安全</a></footer>
 </main>
 <dialog id="guide" aria-labelledby="guide-title"><div class="dialog-body">
 <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
-<div class="kicker">ROADLOADER 1.4.1</div><h2 id="guide-title">安装指南</h2>
+<h2 id="guide-title">安装 RoadLoader <small>v1.4.1</small></h2>
 <p>适用 Windows x64、Steam 的 <b>new-test</b> 分支和 Godot 4.8。旧版 Unity 的 DLL 与 BepInEx 插件不兼容。</p>
 <ol class="steps">
 <li><b>解压加载器</b><p>关闭游戏，先备份存档。在 Steam 库右击游戏，选择「管理」中的「浏览本地文件」。将完整安装包解压到这里，让 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。</p></li>
@@ -67,11 +98,12 @@
 </div></dialog>
 <dialog id="upload" aria-labelledby="upload-title"><div class="dialog-body">
 <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
-<div class="kicker">ROADLOADER HUB</div><h2 id="upload-title">上传 MOD</h2>
-<p>先在本机检查 ZIP。模型等资源可保留原扩展名。25 MB 以内可以直接附在 GitHub 投稿单上，更大的文件请提供公开的 GitHub Release 下载链接。审核通过后自动上架。可在投稿后的评论里附上实机截图，供维护者选用。</p>
+<h2 id="upload-title">上传 MOD</h2>
+<p>选好 ZIP 后，浏览器会在本机检查文件。填写简介，再到 GitHub 提交投稿单。审核通过后自动上架。</p>
 <label class="drop" id="drop"><input type="file" id="file" accept=".zip,application/zip"><svg><use href="#zip"/></svg>
-<b id="fileName">选择或拖入 MOD 压缩包</b><span>ZIP · 最大 100 MB · 每包一个 MOD</span></label>
-<div id="validation" aria-live="polite"></div>
+<b id="fileName">拖入 ZIP，或点击选择文件</b><span>最大 100 MB，每包一个 MOD</span></label>
+<div id="validation" role="status"></div>
+<div id="fileTip" class="small">25 MB 以内可在投稿单附上 ZIP。更大的文件请提供公开的 GitHub Release 下载链接。模型、贴图等资源可保留原扩展名。</div>
 <form id="submission" hidden>
 <div id="delivery" class="delivery" hidden>
   <strong id="bigTitle">大文件投稿</strong>
@@ -84,7 +116,8 @@
 <label class="accept"><input type="checkbox" required id="confirm">我有权公开分发这些文件，包内没有游戏本体、私人数据或恶意代码。</label>
 <button type="submit" class="button hot"><svg><use href="#git"/></svg><span id="submitLabel">前往 GitHub 附件投稿</span></button>
 <p class="small" id="submitTip">请等 ZIP 附件上传完再点 Create。保留校验值和授权声明。</p>
-<div id="backup" hidden><p>若登录后内容丢失，请复制下方正文，再<button id="again" type="button">重新打开投稿单</button>，粘贴正文并核对文件或下载链接。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea></div>
+<p class="small">提交后，可在评论里附上实机截图，方便维护者设置封面。</p>
+<div id="backup" hidden><p>若登录后内容丢失，请复制下方正文，再<button id="again" type="button">重新打开投稿单</button>，粘贴正文并核对文件或下载链接。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea><button type="button" class="subtle" id="copy-draft">复制投稿正文</button></div>
 </form>
 <p class="small">第一次写插件？<a class="subtle" href="develop/">打开中文教程和 ZIP 模板生成器</a></p>
 <details><summary>打包要求和示例</summary><p>压缩包根目录或唯一一层子目录包含 <code>main.gd</code> 和 <code>mod.json</code>。入口继承 Node，支持无参数构造。示例清单如下。</p>
@@ -95,7 +128,14 @@
 </details>
 <a class="subtle" href="https://github.com/dengjunhe/RoadLoaderHub/issues" target="_blank" rel="noopener">查看 GitHub 投稿记录</a>
 </div></dialog>
-<dialog id="detail" aria-label="MOD 详情"><div class="dialog-body"><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button><div id="info"></div></div></dialog>
+<dialog id="detail" aria-labelledby="mod-title"><div class="dialog-body"><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button><div id="info"></div></div></dialog>
+<dialog id="viewer" aria-label="实机截图">
+  <div class="viewer-body">
+    <button class="close" aria-label="关闭大图"><svg><use href="#close"/></svg></button>
+    <img id="full-shot" alt="">
+    <div><span id="shot-name"></span><a class="subtle" id="original" target="_blank" rel="noopener">打开原图<svg><use href="#external"/></svg></a></div>
+  </div>
+</dialog>
 <div role="status" id="toast" hidden></div>
 </body>
 </html>

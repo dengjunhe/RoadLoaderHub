@@ -2,7 +2,7 @@
 
 [浏览和下载 MOD](https://dengjunhe.github.io/RoadLoaderHub/) · [开发插件](https://dengjunhe.github.io/RoadLoaderHub/develop/) · [上传 MOD](https://dengjunhe.github.io/RoadLoaderHub/#upload) · [下载 Windows 加载器](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.4.1-win64.zip) · [投稿与反馈](https://github.com/dengjunhe/RoadLoaderHub/issues)
 
-![RoadLoader 公路主题](docs/assets/desert.webp)
+[![RoadLoader Hub 的橙色老车与沙漠公路](docs/assets/road-trip.webp)](https://dengjunhe.github.io/RoadLoaderHub/)
 
 这是面向《The Long Drive》Steam **new-test** 分支的非官方玩家仓库。适用 Windows x64、Godot 4.8。已在 Build 27709497 的隔离副本中测试。旧版 Unity DLL、BepInEx 插件不兼容。
 
@@ -13,6 +13,12 @@
 3. 确认来源可信后，勾选 MOD 和需要的依赖。下次从 Steam 启动时生效，游戏中按 **F8** 查看加载状态。
 
 MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件，不能保证内容安全。建议先在单人模式测试，联机兼容性未经验证。要恢复原版，从管理器停用加载器。
+
+## 在网页上找 MOD
+
+打开[网页版仓库](https://dengjunhe.github.io/RoadLoaderHub/)，按 `/` 开始搜索。可以输入名称、ID、作者、移植者或快捷键，也可以用空格组合关键词，例如 `runden 车流`。按 Esc 清空搜索。
+
+点标题或封面看详情，再点实机图放大。详情里可以复制分享链接和 ZIP 的 SHA-256。右上角的太阳或月亮可以切换外观。网格或列表偏好、外观和[我的收藏](https://dengjunhe.github.io/RoadLoaderHub/#saved)仅保存在当前浏览器。
 
 ## 在启动器里逛仓库
 
@@ -77,4 +83,4 @@ MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件�
 - [加载器源码与构建脚本](loader/)
 - [提交问题或报告不当内容](https://github.com/dengjunhe/RoadLoaderHub/issues/new)
 
-维护者 [Dengjunhe · B 站主页](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0) · 插图为 AI 辅助创作的功能示意，非游戏截图。
+维护者 [Dengjunhe · B 站主页](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0) · 站点横幅参考实机画面，由 AI 辅助绘制。MOD 详情使用审核过的实机截图。

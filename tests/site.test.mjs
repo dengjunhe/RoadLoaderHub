@@ -78,14 +78,16 @@ test('Large submissions require a direct public GitHub Release ZIP with a stable
 test('Search, filtering, bookmarking, details and submission draft without network',async()=>{
  const nodes=new Map()
  const get=id=>{
-    if(!nodes.has(id))nodes.set(id,{value:'',hidden:false,focus(){},classList:{toggle(){}},addEventListener(){},showModal(){this.open=true}})
+    if(!nodes.has(id))nodes.set(id,{value:'',hidden:false,dataset:{},focus(){},classList:{toggle(){}},addEventListener(){},
+      setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},showModal(){this.open=true}})
     return nodes.get(id)
  }
  let draft
  const events={}
- globalThis.document={getElementById:get,querySelectorAll:()=>[],querySelector:get}
+ globalThis.document={getElementById:get,querySelectorAll:()=>[],querySelector:s=>s==='dialog[open]'?null:get(s)}
  globalThis.window={addEventListener:(k,fn)=>events[k]=fn,open:u=>{draft=new URL(u)}}
- globalThis.location={hash:''};globalThis.localStorage={getItem(){},setItem(){}}
+ const settings=new Map()
+ globalThis.location={hash:''};globalThis.localStorage={getItem:k=>settings.get(k),setItem:(k,v)=>settings.set(k,v)}
  const big={...mods.find(m=>m.id==='road.fps'),id:'large.file',file:'large.file-1.0.0.zip',
    version:'1.0.0',issue:101,releaseTag:'mods-2',title:'Large file',size:MAX_ZIP}
  delete big.screenshot
@@ -103,10 +105,27 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  for(const m of mods.filter(r=>r.screenshot)){
    assert.ok(get('cards').innerHTML.includes('screenshots/'+m.screenshot+'.jpg'))
  }
+ assert.equal(get('cards').dataset.view,'grid')
+ get('views').onclick({target:{closest:()=>({dataset:{view:'list'}})}})
+ assert.equal(get('cards').dataset.view,'list')
+ assert.equal(settings.get('rl-hub-view'),'list')
+ assert.doesNotMatch(get('cards').innerHTML,/<b>其他<\/b>/)
+ get('q').value='Runden   Alt+J';get('q').oninput()
+ assert.match(get('cards').innerHTML,/road.ai-traffic/)
+ assert.doesNotMatch(get('cards').innerHTML,/road.fps/)
+ assert.equal(get('result').textContent,'找到 1 个 MOD')
+ events.keydown({target:get('q'),key:'Escape',preventDefault(){}})
+ assert.equal(get('q').value,'')
+ assert.match(get('cards').innerHTML,/road.fps/)
  const direct='https://github.com/dengjunhe/RoadLoaderHub/releases/download/mods-2/large.file-1.0.0.zip'
  assert.ok(get('cards').innerHTML.includes(direct))
  location.hash='#mod/large.file';events.hashchange()
  assert.ok(get('info').innerHTML.includes(direct))
+ // Inline SVG symbols and live controls must not compete for the same DOM ID.
+ const html=files('index.html').toString()+get('info').innerHTML
+ const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1])
+ assert.equal(ids.length,new Set(ids).size)
+ assert.match(get('info').innerHTML,/<button id="copy"/)
  assert.ok(get('info').innerHTML.includes('100.0 MiB'))
  for(const [id,author] of [['road.multitool','M-'],['road.ai-traffic','runden'],['road.attach-everything','Kuri']]){
    get('q').value=id;get('q').oninput()
@@ -130,6 +149,16 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  get('cards').onclick({target:{closest:()=>({dataset:{fav:'road.clock'}})}})
  location.hash='#saved';events.hashchange();assert.match(get('cards').innerHTML,/road.clock/);assert.doesNotMatch(get('cards').innerHTML,/road.reticle/)
  location.hash='#mod/road.clock';events.hashchange();assert.ok(get('detail').open);assert.ok(get('info').innerHTML.includes(mods.find(m=>m.id==='road.clock').sha256))
+ assert.equal(get('show-shot').onclick instanceof Function,true)
+ get('show-shot').onclick({preventDefault(){}})
+ assert.equal(get('viewer').open,true)
+ assert.equal(get('original').href,'screenshots/'+mods.find(m=>m.id==='road.clock').screenshot+'.jpg')
+ get('info').onclick({target:{closest:()=>({dataset:{fav:'road.clock'}})}})
+ assert.doesNotMatch(get('cards').innerHTML,/road.clock/)
+ assert.equal(settings.get('rl-favorites'),'[]')
+ settings.set('rl-favorites','["road.clock"]')
+ events.storage({key:'rl-favorites'})
+ assert.match(get('cards').innerHTML,/road.clock/)
  await get('file').onchange({target:{files:[mock('')]}})
  assert.equal(get('submission').hidden,false)
  get('description').value='test & note';get('confirm').checked=true
