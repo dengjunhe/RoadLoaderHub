@@ -134,5 +134,24 @@
     "sha256": "164bf4edfeec9c5040640fc0ebc3baabd391312c529e631d67b7e85469da2622",
     "sourceSha256": "164bf4edfeec9c5040640fc0ebc3baabd391312c529e631d67b7e85469da2622",
     "apiVersion": 1
+  },
+  {
+    "id": "profm.trainer",
+    "title": "公路助手 · 单机修改器",
+    "summary": "仅限单机，早期测试版。进入世界后按小键盘 * 打开，可调整角色状态、车辆性能和昼夜时间，生成物品、车辆和生物。建议先备份存档。",
+    "category": "辅助功能",
+    "version": "1.4.0",
+    "author": "ProFM",
+    "owner": 162723952,
+    "login": "ProjecFM",
+    "issue": 1,
+    "requires": [],
+    "date": "2026-12-30",
+    "cover": "desert",
+    "file": "profm.trainer-1.4.0.zip",
+    "size": 35301,
+    "sha256": "012e75b175b422677b068ac974fba9619ed2b0dfac38812dcf45d64f14db580b",
+    "sourceSha256": "454e15f7cd7b315898779fa4e0ce26881770bd69c805bc0a7adcafb7c90a1077",
+    "apiVersion": 1
   }
 ]
