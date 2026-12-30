@@ -203,9 +203,9 @@ var control_text := Translation.new()
 var en_tips := PackedStringArray()
 var cn_tips := PackedStringArray()
 var drew_tips := false
-var ring_original: Array = []
+var ring_original := {}
 var ring_heading := ""
-var ring_signature := ""
+var ring_items: Array = []
 var toggle_pending := false
 var installed := false
 
@@ -372,18 +372,21 @@ func _find_hud() -> void:
         _entered(game, null)
     if not is_instance_valid(radial):
         radial = get_node_or_null("/root/Views/Ring")
+    _watch_ring()
 
 func _entered(game: Node, _player: Node) -> void:
     hud = game.get_node_or_null("Hud")
     if is_instance_valid(hud) and not hud.get("_tips") is PackedStringArray:
         hud = null
     radial = get_node_or_null("/root/Views/Ring")
+    _watch_ring()
     if is_instance_valid(hud):
         _watch_slots.call_deferred()
 
 func _left() -> void:
     _unwatch_slots()
     _restore_draw_text()
+    _restore_ring()
     hud = null
 
 func _input(event: InputEvent) -> void:
@@ -406,8 +409,9 @@ func _toggle() -> void:
     if not installed:
         return
     _restore_draw_text()
+    _restore_ring()
     zh.active = not zh.active
-    ring_signature = ""
+    _sync_ring()
     _redraw_ring()
     if is_instance_valid(slot_view):
         slot_view.queue_redraw()
@@ -434,6 +438,7 @@ func _exit_tree() -> void:
         fps_label.position = FPS_DEFAULT
     _unwatch_slots()
     _restore_draw_text()
+    _restore_ring()
     for ref in bound.values():
         var n = ref.get_ref()
         if is_instance_valid(n) and n.get_translation_domain() in [DOMAIN, CONTROLS, PLAIN]:
@@ -453,8 +458,8 @@ func _exit_tree() -> void:
     TranslationServer.remove_domain(CONTROLS)
     TranslationServer.remove_domain(PLAIN)
 
-# The game's custom HUD and radial menu draw strings directly. Translate a
-# temporary display copy late in the frame, then restore it before game logic.
+# HUD hints are rebuilt every frame, while the camera wheel can repaint on
+# an input event between frames. Keep its translated text until the wheel closes.
 func _process(_delta: float) -> void:
     if not installed or not zh.active:
         return
@@ -474,22 +479,51 @@ func _process(_delta: float) -> void:
             if tips != cn_tips:
                 hud.set("_tips", cn_tips.duplicate())
                 drew_tips = true
-    if is_instance_valid(radial) and radial.get("is_open") and radial.get("items") is Array:
-        ring_heading = str(radial.get("title"))
-        var signature := ring_heading + str(radial.get("items").size())
-        if signature != ring_signature:
-            ring_signature = signature
-            _redraw_ring()
-        radial.set("title", zh.local(ring_heading))
-        for entry in radial.get("items"):
-            if entry is Dictionary:
-                for key in ["text", "hint"]:
-                    if entry.get(key) is String and zh.words.has(entry[key]):
-                        ring_original.append([entry, key, entry[key]])
-                        entry[key] = zh.words[entry[key]]
+    _update_ring()
 
-    else:
-        ring_signature = ""
+# Keep a reversible snapshot of presentation fields for the current wheel only.
+# Never replace items, IDs, callbacks, touch targets or input state.
+func _watch_ring() -> void:
+    if not is_instance_valid(radial):
+        return
+    for view in [radial, radial.get("_canvas")]:
+        if is_instance_valid(view) and view.has_signal("visibility_changed") and not view.is_connected("visibility_changed", _ring_visibility):
+            view.connect("visibility_changed", _ring_visibility)
+
+func _ring_visibility() -> void:
+    _sync_ring()
+    _sync_ring.call_deferred()
+
+func _sync_ring() -> void:
+    if installed and zh.active:
+        _update_ring()
+
+func _update_ring() -> void:
+    if not is_instance_valid(radial) or not radial.get("is_open") or not radial.get("items") is Array:
+        if ring_heading or not ring_original.is_empty():
+            _restore_ring()
+        return
+    var items: Array = radial.get("items")
+    var title := str(radial.get("title"))
+    var switched := not is_same(items, ring_items) or title != zh.local(ring_heading)
+    if switched:
+        _restore_ring()
+        ring_items = items
+        ring_heading = str(radial.get("title"))
+        radial.set("title", zh.local(ring_heading))
+    var refresh := switched
+    for i in items.size():
+        var entry = items[i]
+        if not entry is Dictionary:
+            continue
+        for key in ["text", "hint"]:
+            var source = entry.get(key)
+            if source is String and zh.words.has(source):
+                ring_original[2 * i + int(key == "hint")] = [entry, key, source]
+                entry[key] = zh.words[source]
+                refresh = true
+    if refresh:
+        _redraw_ring()
 
 func _redraw_ring() -> void:
     if is_instance_valid(radial):
@@ -506,10 +540,13 @@ func _restore_draw_text() -> void:
         if is_instance_valid(hud) and hud.get("_tips") == cn_tips:
             hud.set("_tips", en_tips.duplicate())
         drew_tips = false
+
+func _restore_ring() -> void:
     if ring_heading and is_instance_valid(radial) and radial.get("title") == zh.local(ring_heading):
         radial.set("title", ring_heading)
     ring_heading = ""
-    for entry in ring_original:
+    ring_items = []
+    for entry in ring_original.values():
         if entry[0].get(entry[1]) == zh.local(entry[2]):
             entry[0][entry[1]] = entry[2]
     ring_original.clear()

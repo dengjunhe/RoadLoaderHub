@@ -32,6 +32,15 @@ class ChinesePack(unittest.TestCase):
             self.assertEqual(raw.replace(b'\r\n', b'\n'), expected[path], path)
             self.assertNotRegex(raw.decode('utf8'), r'(?i)\\Users\\|[A-Z]:[/\\]SteamLibrary|qa\.inspect|RoadLoader_PortQA')
 
+    def test_camera_hints_have_breaks_for_the_native_wheel(self):
+        # The game wraps at spaces and cannot split long Chinese words.
+        play = json.loads((MOD / 'i18n/play.json').read_text('utf8'))
+        hints = {en: cn for en, cn in play.items() if '(again:' in en}
+        self.assertGreaterEqual(len(hints), 12)
+        for en, cn in hints.items():
+            self.assertGreaterEqual(len(cn.split()), 2, en)
+            self.assertLessEqual(max(map(len, cn.split())), 9, en)
+
     def test_dictionaries_and_key_placeholders(self):
         tables = {}
         phrases = {}

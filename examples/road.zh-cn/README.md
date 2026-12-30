@@ -1,14 +1,16 @@
 # 长途旅行 · 简体中文
 
-作者 [Dengjunhe（哔哩哔哩）](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0)　版本 1.0.0　插件 ID `road.zh-cn`
+作者 [Dengjunhe（哔哩哔哩）](https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0)　版本 1.0.1　插件 ID `road.zh-cn`
 
 适用于 Windows x64 的《The Long Drive》Steam **new-test** 分支。实测版本为 Build 27709497、Godot 4.8 和 RoadLoader 1.3.1。需要 RoadLoader 插件接口 v1。旧版 Unity 游戏无法使用。
 
 ## 安装
 
 1. 退出游戏。首次使用时将 [RoadLoader 1.3.1](https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.3.1-win64.zip) 完整解压到游戏目录，运行和 `TheLongDrive.exe` 放在一起的 `RoadLoader.exe`，点击「启用加载器」。
-2. 进入「在线仓库」，搜索「简体中文」，选择「下载安装」。也可以将[汉化 ZIP](https://dengjunhe.github.io/RoadLoaderHub/files/road.zh-cn-1.0.0.zip) 直接拖进加载器。
+2. 进入「在线仓库」，搜索「简体中文」，选择「下载安装」。也可以将[汉化 ZIP](https://dengjunhe.github.io/RoadLoaderHub/files/road.zh-cn-1.0.1.zip) 直接拖进加载器。
 3. 确认来源后，在管理器里勾选「长途旅行 · 简体中文」。通过 Steam 启动游戏，主菜单默认显示中文。
+
+**从 1.0.0 升级**　退出游戏，在管理器中取消勾选旧版，将 `Mods/road.zh-cn` 整个文件夹移到 `Mods` 目录外备份，再按上面第 2、3 步安装。1.0.1 修复了镜头轮盘打开、移动鼠标或切换语言时短暂显示英文的问题，并调整了圆心提示的换行。
 
 ## 使用
 

@@ -121,7 +121,7 @@
     "title": "长途旅行 · 简体中文",
     "summary": "简体中文汉化。覆盖主菜单、设置、存读档、角色、物品栏和常用交互提示。支持中文搜索按键，Ctrl+F10 临时切换中英文。适用 new-test 分支。",
     "category": "界面显示",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "Dengjunhe",
     "owner": 50830705,
     "login": "dengjunhe",
@@ -129,10 +129,10 @@
     "requires": [],
     "date": "2026-12-30",
     "cover": "zh-cn",
-    "file": "road.zh-cn-1.0.0.zip",
-    "size": 45366,
-    "sha256": "836d4399a8daa8f73b02882fdeb2874fb601c58ac94d26e140fae654725d3cd7",
-    "sourceSha256": "836d4399a8daa8f73b02882fdeb2874fb601c58ac94d26e140fae654725d3cd7",
+    "file": "road.zh-cn-1.0.1.zip",
+    "size": 45707,
+    "sha256": "164bf4edfeec9c5040640fc0ebc3baabd391312c529e631d67b7e85469da2622",
+    "sourceSha256": "164bf4edfeec9c5040640fc0ebc3baabd391312c529e631d67b7e85469da2622",
     "apiVersion": 1
   }
 ]

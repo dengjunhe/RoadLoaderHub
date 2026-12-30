@@ -20,7 +20,7 @@ MOD 能以当前账户的权限运行脚本。哈希校验只帮助核对文件�
 
 在 RoadLoader 的「在线仓库」搜索「简体中文」，点击「下载安装」，返回「我的 MOD」勾选后启动游戏。按 **Ctrl + F10** 可临时切换中英文。需要支持 API v1 的加载器和 Steam new-test 分支。
 
-[下载汉化 ZIP](https://dengjunhe.github.io/RoadLoaderHub/files/road.zh-cn-1.0.0.zip) · [查看源码、词库和兼容说明](examples/road.zh-cn/)
+[下载汉化 ZIP](https://dengjunhe.github.io/RoadLoaderHub/files/road.zh-cn-1.0.1.zip) · [查看源码、词库和兼容说明](examples/road.zh-cn/)
 
 ## 写出第一个插件
 
