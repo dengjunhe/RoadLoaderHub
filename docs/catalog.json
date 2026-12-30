@@ -177,5 +177,25 @@
     "screenshot": "59cdab22f75184107098b6c5e3f54d0cd3a5fff8d71c49e8e9fb2c4e1d696c6d",
     "caption": "打开单机助手",
     "hotkey": "小键盘 *"
+  },
+  {
+    "id": "profm.scp173",
+    "title": "SCP-173",
+    "summary": "在游戏中添加了SCP-173作为怪物 默认会在20点到6点的夜晚刷新，同时最多1名",
+    "category": "其他",
+    "version": "114514.114514.114514",
+    "author": "ProFM",
+    "owner": 162723952,
+    "login": "ProjecFM",
+    "issue": 3,
+    "requires": [],
+    "date": "2026-12-30",
+    "cover": "desert",
+    "file": "profm.scp173-114514.114514.114514.zip",
+    "size": 469125,
+    "sha256": "2ea875f8ded0c2630eb8d9584f424f2bb992e239a03490bcfd0459ac5edb6d82",
+    "sourceSha256": "14ba4a41322334d1b5ecd2fcd5e4a3ef3cccba1e798ee5cb05556cb21dc36aa3",
+    "apiVersion": 1,
+    "screenshot": "705cc68537dc111ceed116fa40fbcf60af5e1aad523888a75cca975098e0da4f"
   }
 ]
