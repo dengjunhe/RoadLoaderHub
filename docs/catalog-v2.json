@@ -177,5 +177,25 @@
     "screenshot": "59cdab22f75184107098b6c5e3f54d0cd3a5fff8d71c49e8e9fb2c4e1d696c6d",
     "caption": "打开单机助手",
     "hotkey": "小键盘 *"
+  },
+  {
+    "id": "profm.endmin",
+    "title": "女管理员 · 无面具（本地换装）",
+    "summary": "将游戏中的玩家模型替换成为明日方舟：终末地中的管理员（无面具版） 未在多人模式下进行过测试",
+    "category": "其他",
+    "version": "3.2.5",
+    "author": "ProFM",
+    "owner": 162723952,
+    "login": "ProjecFM",
+    "issue": 2,
+    "requires": [],
+    "date": "2026-12-30",
+    "cover": "desert",
+    "file": "profm.endmin-3.2.5.zip",
+    "size": 11606939,
+    "sha256": "47e74a4abcc649838b6ac18c7f259ec649c4a99f3a60fccfc5cafa64f295bed7",
+    "sourceSha256": "9bc25c450993911823340ae4f5ace0f184ec840ef0d8e3f116aad6977795088c",
+    "releaseTag": "mods-1",
+    "apiVersion": 1
   }
 ]
