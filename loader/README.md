@@ -12,3 +12,5 @@ python RoadLoader/src/package.py
 ```
 
 将 `RoadLoader-1.4.1-win64.zip` 完整解压到游戏目录。另一个产物 `RoadLoader-SDK-v1.zip` 供单独分发，解压后打开 `index.html` 即可。启动器默认打开本地页，可用 `RoadLoader.exe --hub` 直接进入仓库。更多说明请见 [使用说明](RoadLoader/README.txt)。
+
+© 2026 Dengjunhe · [MIT-NC 非商业许可](../LICENSE) · 商用须事先取得书面授权。

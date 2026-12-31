@@ -1,0 +1,38 @@
+RoadLoader MIT Non-Commercial License (MIT-NC)
+Custom license identifier: LicenseRef-RoadLoader-MIT-NC
+
+Copyright (c) 2026 Dengjunhe
+
+This license covers the original code, documentation, and assets in this
+project for which Dengjunhe holds the licensing rights (the "Software"),
+including RoadLoader, RoadLoader Hub, the SDK, and original mods, unless
+separate terms are stated.
+
+Permission is granted free of charge to anyone who obtains a copy of the
+Software to use, copy, modify, merge, publish, distribute, and sublicense
+the Software, in source or binary form, for non-commercial purposes only,
+subject to the following conditions.
+
+1. Include this copyright notice and the full text of this license with
+   all copies or substantial portions of the Software, including modified
+   versions. Any sublicense must preserve these conditions for the covered
+   portions.
+
+2. Non-commercial use means use that is not primarily directed toward
+   commercial advantage or monetary compensation. Commercial use requires
+   prior written permission from Dengjunhe. This includes selling copies,
+   charging for access, bundling the Software with a paid product, or
+   providing it as part of a paid service.
+
+This license grants no rights in The Long Drive, third-party assets,
+community submissions owned by others, or the original works underlying
+mod ports. Their respective terms apply. Independent mods do not become
+subject to this license merely by using the RoadLoader API or being
+listed on RoadLoader Hub.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NON-INFRINGEMENT. TO THE EXTENT PERMITTED BY LAW,
+THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM USE OF, OR OTHER DEALINGS IN, THE SOFTWARE,
+WHETHER IN CONTRACT, TORT OR OTHERWISE.

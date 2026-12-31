@@ -6,6 +6,14 @@
 
 这是面向《The Long Drive》Steam **new-test** 分支的非官方玩家仓库。适用 Windows x64、Godot 4.8。已在 Build 27709497 的隔离副本中测试。旧版 Unity DLL、BepInEx 插件不兼容。
 
+## 使用许可
+
+© 2026 Dengjunhe · [MIT-NC 非商业许可全文](LICENSE)
+
+本项目采用自定义 MIT-NC 许可，含非商业限制。可免费使用、修改和再分发 Dengjunhe 有权授权的原创内容，分发时须保留版权声明及完整协议。出售、收费下载、捆绑付费产品或用于收费服务等商业用途，须事先取得 [Dengjunhe](https://space.bilibili.com/323900695) 的书面授权。
+
+游戏本体、第三方素材、他人投稿及移植作品的原作沿用各自授权。独立 MOD 仅调用加载器 API 或在本站上架，不会因此自动适用本协议。
+
 ## 开始使用
 
 1. 关闭游戏、备份存档，完整解压 [RoadLoader 1.4.1](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.4.1)，确保 RoadLoader.exe 与 TheLongDrive.exe 在同一目录。
