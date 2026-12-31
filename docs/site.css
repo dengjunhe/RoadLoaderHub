@@ -130,7 +130,10 @@ option{background:var(--panel)}
 .match button,.notice a,.notice button,dialog p a,dd a,.hash button,#again{color:var(--hot)}
 .match button:hover,.notice a:hover,.notice button:hover,dialog p a:hover,dd a:hover,#again:hover{text-decoration:underline;text-underline-offset:3px}
 .notice{grid-column:1/-1;text-align:center;color:var(--text);padding:65px 20px;line-height:1.9}
-footer{border-top:1px solid var(--line);margin-top:38px;padding:22px 0 32px;gap:24px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.license-note{border-top:1px solid var(--line);margin-top:38px;padding-top:22px}
+.license-note h2{font-size:16px;color:var(--ink);margin:0 0 8px}
+.license-note p{font-size:14px;line-height:1.75;color:var(--text);margin:4px 0}
+footer{border-top:1px solid var(--line);margin-top:20px;padding:22px 0 32px;gap:24px;flex-wrap:wrap;color:var(--muted);font-size:13px}
 footer span{margin-right:auto}
 
 /* Both catalogue layouts share the same links, credits and favourite buttons. */
