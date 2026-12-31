@@ -18,7 +18,7 @@ partial class Manager {
     static readonly string[] TextKinds={".gd",".json",".md",".txt",".csv",".tres",".tscn",".gdshader",".svg"};
     sealed class Candidate {
         public Manifest Meta;
-        public string Hash,FileName;
+        public string Hash,FileName,MissingLicense;
         public long Size,Stamp;
         public bool Large{get{return Size>IssueLimit;}}
     }
@@ -65,6 +65,53 @@ partial class Manager {
         file.Position=0;
         return checks;
     }
+    static string LicenseText(string credit){
+        using(var reader=new StreamReader(typeof(Manager).Assembly.GetManifestResourceStream("MITNC.txt"),Utf)){
+            var lines=reader.ReadToEnd().Replace("\r\n","\n").Split('\n');
+            lines[3]=credit;
+            return String.Join("\n",lines);
+        }
+    }
+    static void ValidateLicense(string value){
+        string error=T("请在 mod.json 同级保留一份完整的 MITNC-1.0 LICENSE 或 LICENSE.txt，并填写版权人。原文件未修改。",
+            "Include one complete MITNC-1.0 LICENSE or LICENSE.txt next to mod.json with the copyright holder. Original unchanged.");
+        Check(value!=null,error);
+        value=value.TrimStart('\uFEFF').Replace("\r\n","\n").Trim();
+        string credit=value.Split('\n').ElementAtOrDefault(3)??"";
+        var match=Regex.Match(credit,@"\ACopyright \(c\) [0-9]{4}(?:-[0-9]{4})? (.+)\z");
+        string owner=match.Groups[1].Value;
+        Check(match.Success&&CreditText(owner,128)&&!new[]{"[Your Name]","[作者名]","<作者名>"}.Contains(owner)
+            &&value==LicenseText(credit).Trim(),error);
+    }
+    // Stage a separate copy. Never replace the author's archive or an existing notice.
+    static Candidate WithLicense(Candidate source,string destination,CancellationToken token){
+        Check(source.MissingLicense!=null&&source.Meta.portedBy==null,"Not an original unlicensed ZIP");
+        string temp=destination+"."+Guid.NewGuid().ToString("N")+".zip";
+        bool staged=false;
+        try{
+            using(var input=File.OpenRead(source.FileName))
+            using(var sha=SHA256.Create()){
+                Check(input.Length==source.Size&&BitConverter.ToString(sha.ComputeHash(input)).Replace("-","").ToLowerInvariant()==source.Hash,
+                    T("原文件已变化，请重新选择。","Source changed. Select it again."));
+                input.Position=0;
+                using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write)){
+                    staged=true;
+                    token.ThrowIfCancellationRequested();
+                    input.CopyTo(output);
+                }
+            }
+            using(var zip=ZipFile.Open(temp,ZipArchiveMode.Update))
+            using(var writer=new StreamWriter(zip.CreateEntry(source.MissingLicense).Open(),Utf))
+                writer.Write(LicenseText("Copyright (c) "+DateTime.Now.Year+" "+source.Meta.author));
+            var result=InspectZip(temp,token);
+            Check(result.MissingLicense==null,"Missing LICENSE");
+            token.ThrowIfCancellationRequested();
+            File.Move(temp,destination);
+            staged=false;
+            result.FileName=destination;
+            return result;
+        }finally{if(staged)File.Delete(temp);}
+    }
     static Candidate InspectZip(string path,CancellationToken token){
         token.ThrowIfCancellationRequested();
         using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
@@ -75,6 +122,7 @@ partial class Manager {
             var names=new List<string>();
             long remaining=256L*1024*1024;
             string manifest=null;
+            var notices=new Dictionary<string,string>();
             var entries=new HashSet<string>();
             byte[] buffer=new byte[65536];
             char[] chars=new char[65538];
@@ -99,7 +147,10 @@ partial class Manager {
                     remaining-=item.Length;
                     bool meta=String.Equals(Path.GetFileName(name),"mod.json",StringComparison.OrdinalIgnoreCase);
                     if(meta)Check(manifest==null&&item.Length<=65536,T("只允许一份 mod.json，最大 64 KiB。","Provide one mod.json up to 64 KiB."));
-                    var data=meta?new StringBuilder():null;
+                    bool license=Regex.IsMatch(name,@"\A(?:[^/]+/)?license(?:\.txt)?\z",RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+                    bool retain=license&&item.Length<=16384;
+                    text=text||retain;
+                    var data=meta||retain?new StringBuilder():null;
                     var decoder=text?Utf.GetDecoder():null;
                     long length=0;
                     bool nonBlank=false;
@@ -120,12 +171,13 @@ partial class Manager {
                                     if(chars[j]=='\0')throw new InvalidDataException("Invalid text");
                                     if(chars[j]!='\uFEFF'&&!Char.IsWhiteSpace(chars[j]))nonBlank=true;
                                 }
-                                if(meta)data.Append(chars,0,read);
+                                if(data!=null)data.Append(chars,0,read);
                             }
                         }while(n!=0);
                     }
                     Check(length==item.Length&&~crc==want,T("文件校验失败  ","Checksum mismatch  ")+name);
                     if(meta)manifest=data.ToString().TrimStart('\uFEFF');
+                    if(license)notices[name]=retain?data.ToString():null;
                     if(nonBlank)entries.Add(name);
                 }
             }
@@ -135,7 +187,15 @@ partial class Manager {
             var fileSet=new HashSet<string>(names,StringComparer.OrdinalIgnoreCase);
             foreach(var name in names)
                 for(int j=name.IndexOf('/');j!=-1;j=name.IndexOf('/',j+1))Check(!fileSet.Contains(name.Substring(0,j)),"File and folder conflict");
+            var licenses=notices.Where(p=>p.Key.StartsWith(root,StringComparison.Ordinal)&&!p.Key.Substring(root.Length).Contains("/")).ToList();
+            if(licenses.Count>0)ValidateLicense(licenses.Count==1?licenses[0].Value:null);
             var m=ParseManifest(manifest);
+            if(licenses.Count==0){
+                Check(m.portedBy==null&&m.sourceUrl==null&&m.originalVersion==null&&
+                      !names.Any(n=>Regex.IsMatch(Path.GetFileName(n),@"^(license|licence|copying)(\.|$)",RegexOptions.IgnoreCase)),
+                      T("移植或已有许可的作品须先核实授权，自行附上 MITNC-1.0 LICENSE。","For ports or existing notices, verify rights and include MITNC-1.0 yourself."));
+                Check(checksums.Length<512,T("请预留一个 LICENSE 文件位置。","Reserve one entry for LICENSE."));
+            }
             SafePart(m.id);
             Check(CreditText(m.name,60)&&CreditText(m.author,48)&&Regex.IsMatch(m.version,@"\A(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}\z"),
                 T("请检查名称、作者及三段式版本号。","Check name, author and x.y.z version."));
@@ -150,7 +210,7 @@ partial class Manager {
                     sha.TransformBlock(buffer,0,n,buffer,0);
                 }
                 sha.TransformFinalBlock(buffer,0,0);
-                return new Candidate{Meta=m,FileName=path,Size=file.Length,Stamp=File.GetLastWriteTimeUtc(path).Ticks,
+                return new Candidate{Meta=m,MissingLicense=licenses.Count==0?root+"LICENSE":null,FileName=path,Size=file.Length,Stamp=File.GetLastWriteTimeUtc(path).Ticks,
                     Hash=BitConverter.ToString(sha.Hash).Replace("-","").ToLowerInvariant()};
             }
         }
@@ -177,6 +237,7 @@ partial class Manager {
     static string Plain(string s){return Regex.Replace(s,@"[@<>\[\]\x60]"," ");}
     static string[] PrepareDraft(Candidate c,string group,string summary,string link){
         var m=c.Meta;
+        Check(c.MissingLicense==null,"MITNC-1.0 LICENSE required");
         Check(Groups.Contains(group),"Invalid group");
         var desc=Plain(Regex.Replace(summary.Trim(),@"\s+"," ")).Trim();
         Check(CreditText(desc,120),T("请补充 1 至 120 字的功能简介。","Provide a description, up to 120 characters."));
@@ -187,7 +248,7 @@ partial class Manager {
             "MOD ID: "+m.id+"\n版本: "+m.version+"\n作者: "+Plain(m.author)+
             (m.portedBy==null?"":"\n移植者: "+Plain(m.portedBy))+"\n分类: "+group+"\n功能: "+desc+
             "\n依赖: "+(m.requires.Length==0?"无":String.Join(", ",m.requires))+
-            "\nSHA-256: "+c.Hash+"\n\n我有权在本仓库公开分发这些文件，并同意人工审核和重新打包。";
+            "\nSHA-256: "+c.Hash+"\n\n本 MOD 按 MITNC-1.0（No Claude）授权，ZIP 内已附完整许可文件。\n我有权在本仓库公开分发这些文件，并同意人工审核和重新打包。";
         return new[]{title,body};
     }
 
@@ -203,10 +264,10 @@ partial class Manager {
         HL("SubmitTitle").Text=T("投稿 MOD","Submit a mod");
         HL("PickTitle").Text=T("01   检查压缩包","01   Check your ZIP");
         HL("PickHelp").Text=T("每个 ZIP 一个 MOD，上限 100 MB。支持 .b3d 等任意扩展名的资源。","One mod per ZIP, up to 100 MiB. Assets can use any extension, including .b3d.");
-        HL("PublicNote").Text=T("投稿内容会公开。请先移除个人信息和无权分发的文件。维护者审核通过后上架。","Submissions are public. Remove private or unlicensed content. A maintainer reviews each submission.");
+        HL("PublicNote").Text=T("投稿将公开。原创包缺少 MITNC-1.0 时，可确认署名后自动另存投稿包。","Submissions are public. For original work, confirm your credit to add MITNC-1.0 to a new ZIP.");
         HL("WriteTitle").Text=T("02   介绍你的 MOD","02   Describe your mod");
         HL("Describe").Text=T("功能简介与快捷键，最多 120 字","Features and hotkeys, up to 120 characters");
-        HL("ConsentNote").Text=T("我有权公开分发这些文件，同意人工审核和重新打包。","I have distribution rights and agree to review and repackaging.");
+        HL("ConsentNote").Text=T("我有权按 MITNC-1.0 授权并公开分发，同意审核和重新打包。","I can license this mod under MITNC-1.0 and agree to public distribution, review and repackaging.");
         HL("LinkTitle").Text=T("GitHub Release 的公开 ZIP 下载直链","Public GitHub Release ZIP link");
         HC("SubmitCategory").ItemsSource=Groups;
         HC("SubmitCategory").SelectedIndex=Groups.Length-1;
@@ -259,13 +320,25 @@ partial class Manager {
             var m=found.Meta;
             var prev=catalog.Select(c=>c.Mod).FirstOrDefault(row=>row.id==m.id);
             CheckUpdate(m,prev);
+            if(found.MissingLicense!=null){
+                if(!Ask(T("确认这是你的原创作品，且你有权按 MITNC-1.0（No Claude）授权？\n将另存新 ZIP，保留原包。版权人：",
+                          "Is this your original work and can you license it under MITNC-1.0 (No Claude)?\nSave a separate ZIP with copyright holder: ")+m.author)){
+                    HL("Picked").Text=T("未生成投稿包，原文件未修改。","No copy created. Original unchanged.");return;
+                }
+                var save=new SaveFileDialog{Filter="ZIP|*.zip",FileName=m.id+"-"+m.version+"-MITNC.zip",OverwritePrompt=false};
+                if(save.ShowDialog(window)!=true){HL("Picked").Text=T("已取消。","Cancelled.");return;}
+                string target=save.FileName;
+                Check(!File.Exists(target),T("文件已存在，请另选文件名。","File exists. Choose a new name."));
+                found=await Task.Run(()=>WithLicense(found,target,token));
+                token.ThrowIfCancellationRequested();
+            }
             candidate=found;
             HC("SubmitCategory").SelectedItem=prev==null?"其他":prev.category;
             HT("Summary").Text=prev==null?"":prev.summary;
-            HL("Picked").Text=T("✓  格式预检通过，尚未上传","✓  Checked, not uploaded")+"\n"+m.name+"   v"+m.version+
+            HL("Picked").Text=T("✓  MITNC-1.0 预检通过，尚未上传","✓  MITNC-1.0 checked, not uploaded")+"\n"+m.name+"   v"+m.version+
               "\n"+m.id+"\n"+Credits(m.author,m.portedBy);
             HL("Picked").Foreground=ColorOf(Green);
-            HL("PickDigest").Text="SHA-256\n"+found.Hash;
+            HL("PickDigest").Text=Path.GetFileName(found.FileName)+"\nSHA-256\n"+found.Hash;
             EnableView("ReleasePanel",found.Large);
             HL("SendSteps").Text=found.Large?T("超过 25 MB，请先把同一 ZIP 放入公开的 GitHub Release，再粘贴文件直链。","Over 25 MB. Upload the same ZIP to a public GitHub Release and paste the file link."):
                 T("前往 GitHub 后，把同一 ZIP 附到投稿单，等上传完再提交。可在投稿后的评论中附实机图。","On GitHub, attach the checked ZIP, wait for upload, then submit. Add a screenshot in a comment if you like.");

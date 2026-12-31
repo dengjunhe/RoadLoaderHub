@@ -124,12 +124,36 @@ class LauncherTest {
               File.ReadAllBytes("Mods/demo.hello/assets/raw").SequenceEqual(new byte[]{0,255}) &&
               File.ReadAllBytes("Mods/demo.hello/assets/texture.Xsz").SequenceEqual(new byte[]{0,255}),
               "Preserve B3D and unknown assets on import");
+        File.Copy("resources.zip","legacy.zip");
+        using(var plain=ZipFile.Open("legacy.zip",ZipArchiveMode.Update))plain.GetEntry("LICENSE").Delete();
+        var before=File.ReadAllBytes("legacy.zip");
+        var legacy=Invoke("InspectZip","legacy.zip",CancellationToken.None);
+        rejected=false;
+        try{Invoke("PrepareDraft",legacy,"其他","Smoke test","");}
+        catch(TargetInvocationException){rejected=true;}
+        Check(rejected,"Unlicensed ZIP cannot generate a draft");
+        Invoke("WithLicense",legacy,"ready.zip",CancellationToken.None);
+        Check(before.SequenceEqual(File.ReadAllBytes("legacy.zip")),"Original preserved");
+        using(var changed=ZipFile.Open("ready.zip",ZipArchiveMode.Update)){
+            using(var reader=new StreamReader(changed.GetEntry("LICENSE").Open()))
+                Check(reader.ReadToEnd().Contains("Copyright (c) "+DateTime.Now.Year+" Dengjunhe"),"Generated license credit");
+            using(var raw=new MemoryStream()){
+                using(var stream=changed.GetEntry(model).Open())stream.CopyTo(raw);
+                Check(raw.ToArray().SequenceEqual(data3d),"Resources preserved in licensed copy");
+            }
+            changed.GetEntry("LICENSE").Delete();
+            using(var writer=new StreamWriter(changed.CreateEntry("LICENSE").Open()))writer.Write("MITNC-1.0");
+        }
+        rejected=false;
+        try{Invoke("InspectZip","ready.zip",CancellationToken.None);}
+        catch(TargetInvocationException e){rejected=e.GetBaseException() is InvalidDataException;}
+        Check(rejected,"Reject incomplete license");
         Invoke("SubmissionView",true);
         Invoke("CheckSubmission",(object)new[]{Path.GetFullPath("resources.zip")});
         Wait();
         Check(Field("candidate")!=null&&!Control<Button>("Draft").IsEnabled,"Submission consent");
         var text=(string[])Invoke("PrepareDraft",Field("candidate"),"其他","Smoke test","");
-        Check(text[1].Contains("MOD ID: demo.hello")&&text[1].Contains("SHA-256: "),"Manifest-bound submission draft");
+        Check(text[1].Contains("MOD ID: demo.hello")&&text[1].Contains("SHA-256: ")&&text[1].Contains("MITNC-1.0"),"Manifest-bound submission draft");
         Invoke("CloseHub");
         GC.KeepAlive(app);
     }

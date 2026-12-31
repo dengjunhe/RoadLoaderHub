@@ -163,3 +163,5 @@ footer a:last-child{margin-left:auto}
 @media(max-width:550px){#paint{left:33px;width:calc(100% - 33px);padding-left:10px}}
 @media(forced-colors:active){#paint{display:none}#editor.colored{color:CanvasText}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.license-preview{font-size:13px;line-height:1.6;margin:12px 0}.license-preview summary{cursor:pointer}.license-preview pre{max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 Consolas,monospace}

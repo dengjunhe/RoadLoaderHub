@@ -4,14 +4,14 @@ from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 import hashlib
 
 root=Path(__file__).resolve().parents[2]
-release='1.4.1'
+release='1.5.0'
 base=root/'RoadLoader'
 web=root.parent/'docs'/'develop'
 installed=base/'SDK'
-resources=['index.html','studio.css','kit.js','studio.js','README.txt',
+resources=['LICENSE','index.html','studio.css','kit.js','studio.js','README.txt',
            'samples/demo.hello.zip','samples/demo.position.zip','samples/demo.fpslink.zip']
 images=['assets/desert.webp','assets/logo.png']
-files=['RoadLoader.exe','RoadLoader/loader.gd','RoadLoader/README.txt',
+files=['RoadLoader/LICENSE','RoadLoader.exe','RoadLoader/loader.gd','RoadLoader/README.txt',
        'RoadLoader/art/Desert.png','RoadLoader/art/RoadLoader.png','RoadLoader/art/RoadLoader.ico',
        'RoadLoader/src/Hub.cs','RoadLoader/src/HubView.cs','RoadLoader/src/Submit.cs','RoadLoader/src/Hub.xaml','RoadLoader/src/UI.xaml','RoadLoader/src/Desktop.cs',
        'RoadLoader/src/IconMaker.cs','RoadLoader/src/Manager.cs','RoadLoader/src/build.ps1','RoadLoader/src/package.py',
@@ -23,7 +23,7 @@ def offline_files():
         for name in images:
             data[name]=(web.parent/name).read_bytes()
         for name in ['index.html','studio.css']:
-            data[name]=data[name].replace(b'../assets/',b'assets/').replace(b'?v=141',b'')
+            data[name]=data[name].replace(b'../assets/',b'assets/').replace(b'?v=150',b'')
     else:
         data={n:(installed/n).read_bytes() for n in resources+images}
     assert b'apiVersion' in data['kit.js'] and release.encode() in data['index.html']
@@ -45,7 +45,7 @@ def archive(path,data):
 
 if __name__=='__main__':
     sdk=offline_files()
-    archive(root/'RoadLoader-SDK-v1.zip',sdk)
+    archive(root/'RoadLoader-SDK-1.5.0.zip',sdk)
     payload={name:(root/name).read_bytes() for name in files}
     payload.update({'RoadLoader/SDK/'+n:blob for n,blob in sdk.items()})
     assert ('const VERSION := "'+release+'"').encode() in payload['RoadLoader/loader.gd']

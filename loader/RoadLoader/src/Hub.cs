@@ -191,7 +191,7 @@ partial class Manager {
                     var request=OpenRequest(url,release&&last!=null,cancel);
                     request.AllowAutoRedirect=false;
                     request.Timeout=image?5500:catalog?8500:30000;request.ReadWriteTimeout=image?6000:catalog?10000:45000;
-                    request.UserAgent="RoadLoader/1.4.1";
+                    request.UserAgent="RoadLoader/1.5.0";
                     request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
                     using(cancel.Register(request.Abort))
                     using(var response=(HttpWebResponse)request.GetResponse()){

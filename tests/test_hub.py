@@ -29,15 +29,15 @@ class Checks(unittest.TestCase):
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
-        package=hub.SITE/'files'/'RoadLoader-1.4.1-win64.zip'
+        package=hub.SITE/'files'/'RoadLoader-1.5.0-win64.zip'
         self.assertIn(package.name,html)
         self.assertIn(hashlib.sha256(package.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
-        sdk=hub.SITE/'files'/'RoadLoader-SDK-v1.zip'
+        sdk=hub.SITE/'files'/'RoadLoader-SDK-1.5.0.zip'
         self.assertIn(sdk.name,(hub.SITE/'develop/index.html').read_text('utf8'))
         self.assertIn(hashlib.sha256(sdk.read_bytes()).hexdigest(),(hub.ROOT/'RELEASE.md').read_text('utf8'))
         with zipfile.ZipFile(package) as z, zipfile.ZipFile(sdk) as kit:
             self.assertIsNone(kit.testzip())
-            expected={'index.html','README.txt','kit.js','studio.css','studio.js',
+            expected={'LICENSE','index.html','README.txt','kit.js','studio.css','studio.js',
                       'assets/logo.png','assets/desert.webp',
                       'samples/demo.hello.zip','samples/demo.position.zip','samples/demo.fpslink.zip'}
             self.assertCountEqual(kit.namelist(),expected)
@@ -58,7 +58,7 @@ class Checks(unittest.TestCase):
                     path=(hub.SITE if rel.startswith('assets/') else hub.SITE/'develop')/rel
                     raw=path.read_bytes()
                     if rel in ('index.html','studio.css'):
-                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=141',b'')
+                        raw=raw.replace(b'../assets/',b'assets/').replace(b'?v=150',b'')
                     self.assertEqual(z.read(name).replace(b'\r\n',b'\n'),raw.replace(b'\r\n',b'\n'),name)
                     continue
                 path=(hub.ROOT/'examples'/name[5:]) if name.startswith('Mods/') else hub.ROOT/'loader'/name
@@ -96,7 +96,8 @@ class Checks(unittest.TestCase):
                 self.assertEqual(m['author'],'Dengjunhe')
                 self.assertEqual(hub.api_fields(m),{'apiVersion':1})
                 self.assertEqual(m['requires'],['road.fps'] if mid=='demo.fpslink' else [])
-                self.assertEqual(set(files),{'mod.json','main.gd'})
+                self.assertEqual(set(files),{'mod.json','main.gd','LICENSE'})
+                hub.require_mitnc(files)
                 for name,data in files.items():
                     self.assertEqual(data,(hub.ROOT/'examples'/mid/name).read_bytes().replace(b'\r\n',b'\n'))
     def test_guide_packages(self):

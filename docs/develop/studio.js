@@ -14,9 +14,11 @@
   function validate(){
     try{
       files=create(templates[index],current())
+      $("licenseText").textContent=files.LICENSE
       $('build').disabled=false
       message(current().author==='Player'||current().id.startsWith('demo.')?'可直接测试。投稿前请换成自己的 ID 和署名。':current().author.toLowerCase()==='dengjunhe'?'Dengjunhe 是项目保留署名，请仅在有权使用时填写。':'将生成 '+current().id+'-'+current().version+'.zip')
     }catch(error){
+      $("licenseText").textContent=error.message
       files=null
       $('build').disabled=true
       message(error.message,'error')

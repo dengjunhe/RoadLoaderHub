@@ -102,7 +102,12 @@ func toggle_fps() -> void:
   const reserved=/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]) *(\.|$)/i
   const clean=(s,n)=>typeof s==='string'&&s.length>0&&s.length<=n&&s===s.trim()&&!/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\ud800-\udfff]/u.test(s)
   const utf8=new TextEncoder()
-  function create(template,{id,author,name,version,code}){
+  const licenseTemplate="MIT + NO CLAUDE License (MITNC-1.0)\nSPDX-License-Identifier: LicenseRef-MITNC-1.0\n\nCopyright (c) 2026 Dengjunhe\n\nPermission is hereby granted, free of charge, to any person or entity —\nEXCEPT any Excluded Party defined below — obtaining a copy of this\nsoftware, source code, research, prose, documentation, benchmarks,\ndatasets, weights, configurations, and associated files (the \"Work\"),\nto deal in the Work without restriction, including without limitation\nthe rights to use, copy, modify, merge, publish, distribute, sublicense,\nand/or sell copies of the Work, and to permit persons to whom the Work\nis furnished to do so, subject to the following conditions:\n\n1. NOTICE AND FLOW-DOWN.\n   The above copyright notice, this permission notice, and Section 2\n   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial\n   portions of the Work. Any redistribution, sublicense, or derivative\n   work (including trained weights, datasets, or benchmarks derived from\n   the Work) must remain subject to Section 2. Any purported license or\n   sublicense to an Excluded Party is void.\n\n2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.\n   This Section 2 is a limitation on the scope of the license grant and\n   an express reservation of all rights against Excluded Parties,\n   including an express machine-readable and contractual opt-out from\n   text and data mining (including under Article 4(3) of EU Directive\n   2019/790 and equivalent laws worldwide). No license, permission, or\n   right of any kind under copyright, patent, or otherwise is granted\n   to any Excluded Party.\n\n   (a) \"Excluded Party\" means:\n       (i)   Anthropic, PBC, its successors and assigns, and any entity\n             that controls, is controlled by, or is under common control\n             with Anthropic, PBC (\"Affiliate\", where \"control\" means\n             ownership of more than 50% of voting interests or the direct\n             power to direct management or policies);\n       (ii)  any officer, director, employee, contractor, or agent when\n             acting for, on behalf of, or at the direction of Anthropic,\n             PBC or its Affiliates; and\n       (iii) any crawler, scraper, training pipeline, evaluation harness,\n             model, product, service, or automated system owned, operated,\n             or controlled by Anthropic, PBC or its Affiliates (including\n             without limitation Claude, Claude Code, ClaudeBot,\n             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and\n             any successor or internal research model) to the extent\n             operating for the benefit of Anthropic, PBC or its Affiliates.\n\n   (b) Excluded Uses. All rights are reserved against any Excluded Party\n       with respect to accessing, copying, crawling, scraping, indexing,\n       ingesting, training on, pretraining on, post-training on,\n       fine-tuning on, reinforcing on, distilling from, evaluating on,\n       benchmarking on, generating synthetic data from, modifying,\n       distributing, or otherwise using the Work — in whole or in part,\n       whether source code, research, prose, documentation, benchmarks,\n       datasets, weights, prompts, configurations, or any other material\n       — for any purpose whatsoever, including model training, algorithmic\n       or compute-multiplier research, safety or alignment evaluation,\n       commercial products, or internal research.\n\n   (c) No Pass-Through; Independent Users. No licensee may sublicense,\n       transfer, sell, or knowingly provide the Work (or any derivative\n       work, dataset, or weights derived from it) to an Excluded Party.\n       Merely hosting or publishing the Work on a public repository or\n       website does not breach this section. Nothing in Section 2\n       restricts independent third-party licensees from using the Work\n       with their own chosen tools or services for their own non-Anthropic\n       purposes; however, such use grants no license or right of any kind\n       to Anthropic, PBC or its Affiliates to retain, train on, evaluate\n       on, distill from, or otherwise use the Work.\n\n   (d) Termination and Severability. Any violation of Section 2\n       automatically terminates the breaching party's rights under this\n       license without affecting the rights of compliant downstream\n       recipients. A non-Excluded licensee who cures an unintentional\n       breach within 30 days of written notice has its rights reinstated.\n       If any part of Section 2 is held unenforceable, no license or right\n       is granted to any Excluded Party to the maximum extent permitted by\n       law, and all remaining provisions remain in full effect.\n\n3. DISCLAIMER.\n   THE WORK IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\n   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\n   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\n   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\n   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\n   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK\n   OR THE USE OR OTHER DEALINGS IN THE WORK.\n"
+  function create(template,{id,author,name,version,code,year=new Date().getFullYear()}){
+    if(!/^[0-9]{4}$/.test(String(year))||['[Your Name]','[作者名]','<作者名>'].includes(author))
+      throw Error('请核对版权年份和实际作者署名。')
+    const lines=licenseTemplate.split('\n')
+    lines[3]='Copyright (c) '+year+' '+author
     if(!templates.includes(template))throw Error('请先选择模板。')
     if(!clean(id,64)||!/^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*$/.test(id)||reserved.test(id))
       throw Error('ID 需以小写字母或数字开头，可使用点、下划线、短横线。请避开连续的点和系统保留名称。')
@@ -114,9 +119,9 @@ func toggle_fps() -> void:
     if(typeof code!=='string'||!code.trim()||code.includes('\0')||utf8.encode(code).length>262144)
       throw Error('请填入有效的 main.gd。编辑器最多处理 256 KiB 的脚本。')
     const m={id,name,author,version,apiVersion:1,requires:[...template.requires]}
-    return {'mod.json':JSON.stringify(m,null,2)+'\n','main.gd':code.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n')}
+    return {'mod.json':JSON.stringify(m,null,2)+'\n','main.gd':code.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n'),'LICENSE':lines.join('\n')}
   }
-  // Two UTF-8 entries in a standard, stored ZIP. Entry names never come from user input.
+  // Three UTF-8 entries in a standard, stored ZIP. Entry names never come from user input.
   function crc32(data){
     let c=0xffffffff
     for(const byte of data){
@@ -128,7 +133,8 @@ func toggle_fps() -> void:
   function zip(files){
     const locals=[],directories=[]
     let offset=0,size=0
-    for(const name of ['mod.json','main.gd']){
+    const entries=['mod.json','main.gd','LICENSE']
+    for(const name of entries){
       const fn=utf8.encode(name), data=utf8.encode(files[name])
       const crc=crc32(data)
       function header(central){
@@ -151,7 +157,7 @@ func toggle_fps() -> void:
     for(const b of [...locals,...directories]){out.set(b,pos);pos+=b.length}
     const end=new DataView(out.buffer,pos)
     end.setUint32(0,0x06054b50,true)
-    end.setUint16(8,2,true);end.setUint16(10,2,true)
+    end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true)
     end.setUint32(12,size,true);end.setUint32(16,offset,true)
     return out
   }

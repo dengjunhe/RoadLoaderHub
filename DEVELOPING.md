@@ -4,7 +4,7 @@
 
 ## 先跑一个例子
 
-准备 Windows x64、Steam 的 **new-test** 分支和 [RoadLoader 1.4.1](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.4.1)。关闭游戏并备份存档。将加载器完整解压到 `TheLongDrive.exe` 旁边，运行 `RoadLoader.exe` 并启用加载器。
+准备 Windows x64、Steam 的 **new-test** 分支和 [RoadLoader 1.5.0](https://github.com/dengjunhe/RoadLoaderHub/releases/tag/v1.5.0)。关闭游戏并备份存档。将加载器完整解压到 `TheLongDrive.exe` 旁边，运行 `RoadLoader.exe` 并启用加载器。
 
 1. 点击「开发插件」或打开 [在线插件编辑器](https://dengjunhe.github.io/RoadLoaderHub/develop/)。选「旅途问候」，把 ID 改成自己的英文前缀加插件名，填写作者和名称。
 2. 在 `main.gd` 中找到 `func greet()`，把「旅途愉快！」替换为你想说的话。保留引号、`%d` 和末尾的 `% count`，它们负责插入问候次数。
@@ -103,7 +103,7 @@ func greet() -> void:
 
 ## 分享作品
 
-新投稿和版本更新必须采用 [MITNC-1.0（No Claude）](LICENSE)。在[投稿页](https://dengjunhe.github.io/RoadLoaderHub/#upload)填写实际版权人，生成 LICENSE，放在 mod.json 同级再打包。使用 SDK 或在线编辑器导出后，请检查 ZIP 是否包含该文件。仅在本地调试无需此步骤。
+新投稿和版本更新必须采用 [MITNC-1.0（No Claude）](LICENSE)。SDK 1.5.0 按作者署名和当前年份自动附带 LICENSE，可展开协议预览核对。手动打包时，可在[投稿页](https://dengjunhe.github.io/RoadLoaderHub/#upload)填写实际版权人，生成 LICENSE，放在 mod.json 同级再打包。使用 SDK 或在线编辑器导出后，请检查 ZIP 是否包含该文件。仅在本地调试无需此步骤。
 
 投稿 ZIP 最大 100 MB（100 MiB），展开后最大 256 MiB，最多 512 项。25 MB 以内可直接附在 GitHub 投稿单，超过 25 MB 时请在投稿页填写 GitHub Release 的公开 ZIP 下载链接。下载大文件请使用 RoadLoader 1.3.1 或更新版本。
 

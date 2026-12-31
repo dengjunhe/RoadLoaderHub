@@ -19,7 +19,7 @@ using Microsoft.Win32;
 [assembly:AssemblyTitle("RoadLoader")]
 [assembly:AssemblyCompany("Dengjunhe")]
 [assembly:AssemblyProduct("RoadLoader")]
-[assembly:AssemblyVersion("1.4.1.0")]
+[assembly:AssemblyVersion("1.5.0.0")]
 
 partial class Manager {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;

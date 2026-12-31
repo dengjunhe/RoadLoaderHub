@@ -1,4 +1,4 @@
-﻿RoadLoader 1.4.1  |  The Long Drive  |  Windows x64
+﻿RoadLoader 1.5.0  |  The Long Drive  |  Windows x64
 作者 / Author    Dengjunhe
 B 站 / Bilibili    https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0
 中文说明 · English below
@@ -13,6 +13,8 @@ F5 刷新，Esc 返回上层。也可用 RoadLoader.exe --hub 直接打开仓库
 RoadLoader/Hub 内，其中 favorites.txt 为收藏列表。可关闭启动器后删除 screenshots 缓存。
 下载经过 SHA-256 和包内清单校验，新安装的 MOD 默认关闭。校验只能确认文件与目录一致，
 不能证明脚本安全。同名目录不会覆盖。升级 MOD 前先停用、备份并移走旧目录。
+SDK 会按作者署名和当前年份自动生成 MITNC-1.0（No Claude）LICENSE。请核对版权人。
+原创投稿缺少 LICENSE 时，确认授权后可另存一份新 ZIP，请提交新文件。移植需先核实授权。
 「投稿 MOD」可在启动器内预检 ZIP、选择分类、填写简介，自动读取包内 ID、作者和版本。
 核对后点「去 GitHub 确认」，在浏览器登录并提交。启动器不会自动上传文件，也不会保存
 GitHub 密码。可在投稿后的评论里附上有权公开的实机截图。ZIP 最大 100 MB（100 MiB）。

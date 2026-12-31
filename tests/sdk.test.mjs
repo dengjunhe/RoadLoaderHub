@@ -6,15 +6,15 @@ import '../docs/develop/kit.js'
 
 const {templates,create,zip}=globalThis.RoadSDK
 const first=templates[0]
-const starter=(t=first)=>({id:'demo.'+t.key,author:'Dengjunhe',name:t.name,version:'1.0.0',code:t.code})
-const upload=files=>checkZip(new File([zip(files)],'test.zip'))
+const starter=(t=first)=>({id:'demo.'+t.key,author:'Dengjunhe',year:2026,name:t.name,version:'1.0.0',code:t.code})
+const upload=files=>checkZip(new File([zip(files)],'test.zip'),{requireLicense:true})
 const read=name=>readFileSync(new URL('../'+name,import.meta.url))
 
-test('Each template produces the published two-file sample, accepted by Hub preflight',async()=>{
+test('Each template produces the published three-file sample, accepted by Hub preflight',async()=>{
   assert.deepEqual(templates.map(t=>t.key),['hello','position','fpslink'])
   for(const t of templates){
     const input=starter(t), files=create(t,input)
-    assert.deepEqual(Object.keys(files),['mod.json','main.gd'])
+    assert.deepEqual(Object.keys(files),['mod.json','main.gd','LICENSE'])
     assert.match(files['main.gd'],/has_meta\("road_api"\)/)
     for(const [name,data] of Object.entries(files))
       assert.deepEqual(Buffer.from(data),read('examples/'+input.id+'/'+name))
@@ -31,6 +31,8 @@ test('Custom Chinese script and manifest survive a reproducible UTF-8 round trip
   const edit={...starter(),id:'luna.hello',name:'山路问好',version:'1.0.1',author:'山路工作室',
     code:'\ufeff'+first.code.replace('旅途愉快','公路再见').replaceAll('\n','\r\n')}
   const files=create(first,edit)
+  assert.ok(files.LICENSE.includes('Copyright (c) 2026 山路工作室'))
+  assert.ok(create(first,{...edit,year:undefined}).LICENSE.includes('Copyright (c) '+new Date().getFullYear()+' 山路工作室'))
   assert.equal(files['main.gd'],first.code.replace('旅途愉快','公路再见'))
   assert.deepEqual(zip(files),zip(create(first,edit)))
   assert.match(first.code,/旅途愉快/)

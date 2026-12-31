@@ -9,9 +9,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>插件开发 · RoadLoader Hub</title>
 <link rel="icon" href="../assets/logo.png">
-<link rel="stylesheet" href="studio.css?v=141">
-<script src="kit.js?v=141" defer></script>
-<script src="studio.js?v=141" defer></script>
+<link rel="stylesheet" href="studio.css?v=150">
+<script src="kit.js?v=150" defer></script>
+<script src="studio.js?v=150" defer></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -32,7 +32,7 @@
 </header>
 <main class="wrap">
   <section class="hero" aria-labelledby="lead">
-    <div class="eyebrow"><i></i> ROADLOADER 1.4.1 <b>/</b> API v1</div>
+    <div class="eyebrow"><i></i> ROADLOADER 1.5.0 <b>/</b> API v1</div>
     <h1 id="lead">写出你的第一个 <em>MOD</em></h1>
     <p>选一个模板，改几行 GDScript，在《长途旅行》里试试。</p>
     <div class="hero-meta"><span>Steam · new-test</span><span>Godot 4.8</span><span>Windows x64</span></div>
@@ -58,6 +58,7 @@
           <label>作者<input id="author" maxlength="48" placeholder="你的署名" value="Player" autocomplete="off"></label>
           <label>版本号<input id="version" value="1.0.0" maxlength="20" autocomplete="off" spellcheck="false"></label>
         </div>
+        <details class="license-preview"><summary>自动附带 MITNC-1.0（No Claude）</summary><p>版权人使用上方作者署名，年份取本机时间。请确认你有权按此协议发布。</p><pre id="licenseText"></pre></details>
         <button class="primary" id="build" type="button" disabled><svg><use href="#download"/></svg>下载插件 ZIP</button>
         <p role="status" id="status" aria-live="polite">首次开发可直接使用默认值，投稿前请换成自己的 ID 和署名。</p>
       </div>
@@ -79,11 +80,11 @@
       </div>
     </div>
     <div class="result"><svg><use href="#key"/></svg><b>预期效果</b><p id="testText">进入单机世界，按 Alt+H。每按一次，问候次数加一。</p></div>
-    <p class="samples">原始示例 ZIP <a href="samples/demo.hello.zip" download>旅途问候</a><a href="samples/demo.position.zip" download>坐标面板</a><a href="samples/demo.fpslink.zip" download>帧率联动</a><a class="sdk-download" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-SDK-v1.zip">下载离线开发套件 <svg><use href="#download"/></svg></a></p>
-    <p class="muted small">可直接编辑 main.gd。mod.json 根据表单自动生成。切换模板会分别保留当前页面里的草稿，关闭或刷新前请下载。</p>
+    <p class="samples">原始示例 ZIP <a href="samples/demo.hello.zip" download>旅途问候</a><a href="samples/demo.position.zip" download>坐标面板</a><a href="samples/demo.fpslink.zip" download>帧率联动</a><a class="sdk-download" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-SDK-1.5.0.zip">下载离线开发套件 <svg><use href="#download"/></svg></a></p>
+    <p class="muted small">可直接编辑 main.gd。mod.json 和 MITNC-1.0 LICENSE 根据表单自动生成。切换模板会分别保留当前页面里的草稿，关闭或刷新前请下载。</p>
   </section>
   <section id="test" aria-labelledby="test-title">
-    <div class="section-title"><h2 id="test-title"><b>02</b> 在游戏里验证</h2><a class="textlink" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.4.1-win64.zip">下载加载器 1.4.1 <svg><use href="#download"/></svg></a></div>
+    <div class="section-title"><h2 id="test-title"><b>02</b> 在游戏里验证</h2><a class="textlink" href="https://dengjunhe.github.io/RoadLoaderHub/files/RoadLoader-1.5.0-win64.zip">下载加载器 1.5.0 <svg><use href="#download"/></svg></a></div>
     <ol class="steps">
       <li><h3>安装加载器</h3><p>关闭游戏，备份存档。把加载器完整解压到 <code>TheLongDrive.exe</code> 所在目录，运行 <code>RoadLoader.exe</code>，点击「启用加载器」。</p></li>
       <li><h3>导入并勾选</h3><p>将上方生成的插件 ZIP 拖入管理器，核对来源，手动勾选。使用帧率联动时还要勾选 <code>road.fps</code>。</p></li>
@@ -100,7 +101,8 @@
         <pre class="tree"><code>Mods/
 └─ demo.hello/
    ├─ mod.json
-   └─ main.gd</code></pre>
+   ├─ main.gd
+   └─ LICENSE</code></pre>
         <p>目录名与清单 <code>id</code> 必须一致。<code>mod.json</code> 说明作品信息，<code>main.gd</code> 继承 Node 或其子类，支持无参数创建。</p>
       </aside>
     </article>
@@ -161,7 +163,7 @@ func on_world(_world: Node, player: Node) -> void:
     <div class="section-title"><h2 id="publish-title"><b>04</b> 打包与投稿</h2></div>
     <ol class="steps publish">
       <li><h3>换成自己的信息</h3><p>使用唯一小写 ID，例如 <code>luna.hello</code>，不超过 64 位，避开 <code>road.</code> 前缀。填写作者和三段版本号。移植包请保留原作者 <code>author</code>，另填 <code>portedBy</code>。</p></li>
-      <li><h3>打包并复测</h3><p>只压缩插件文件。根目录放 <code>mod.json</code> 和 <code>main.gd</code>，ZIP 最大 100 MB（100 MiB）、最多 512 项，解压后最多 256 MiB。手工增加的资源和依赖也要一起核对。</p></li>
+      <li><h3>打包并复测</h3><p>只压缩插件文件。根目录放 <code>mod.json</code>、<code>main.gd</code> 和 <code>LICENSE</code>。SDK 自动生成 MITNC-1.0，发布前请核对版权人，ZIP 最大 100 MB（100 MiB）、最多 512 项，解压后最多 256 MiB。手工增加的资源和依赖也要一起核对。</p></li>
       <li><h3>提交同一个 ZIP</h3><p>在网页预检。25 MB 以内可以把同一 ZIP 拖进 GitHub 投稿单。超过 25 MB 时，在自己的公开仓库创建 Release，上传 ZIP，将该文件的下载链接填入投稿页。审核通过后自动上架。</p></li>
     </ol>
     <div class="publish-row"><a class="primary" href="https://dengjunhe.github.io/RoadLoaderHub/#upload">前往投稿 <svg><use href="#arrow"/></svg></a><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/CONTRIBUTING.md">投稿规范</a><a class="textlink" href="https://github.com/dengjunhe/RoadLoaderHub/tree/main/examples">示例源码</a></div>
