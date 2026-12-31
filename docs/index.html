@@ -10,9 +10,9 @@
 <link rel="icon" type="image/svg+xml" href="assets/wheel.svg">
 <link rel="preload" href="assets/road-trip.webp?v=drive2" as="image">
 <script src="theme.js?v=garage1"></script>
-<link rel="stylesheet" href="site.css?v=license1">
+<link rel="stylesheet" href="site.css?v=mitnc1">
 <title>长途旅行 MOD 仓库 · RoadLoader Hub</title>
-<script type="module" src="site.js?v=garage1"></script>
+<script type="module" src="site.js?v=mitnc1"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -85,7 +85,7 @@
 <aside class="license-note" aria-labelledby="license-title">
   <h2 id="license-title">MITNC-1.0 · MIT + No Claude</h2>
   <p>NC 指 No Claude。除 Anthropic 及协议第 2 条列明的其他排除方外，个人和企业可使用、修改、分享和销售本项目的原创内容。分发时须保留版权声明、许可声明和第 2 条，衍生作品也须延续该条限制。</p>
-  <p>独立用户为自己的目的开发 MOD 时可以自选工具，包括 Claude。这不授予 Anthropic 保留作品或用其训练、评测模型的权利。社区投稿和移植 MOD 的原作仍按各自许可处理。</p>
+  <p>独立用户为自己的目的开发 MOD 时可以自选工具，包括 Claude。这不授予 Anthropic 保留作品或用其训练、评测模型的权利。新投稿和版本更新须采用 MITNC-1.0，历史版本和移植原作保留原许可。</p>
 </aside>
 <footer><span>RoadLoader Hub · 非官方玩家项目</span><a href="https://space.bilibili.com/323900695?spm_id_from=333.1007.0.0" rel="noopener" target="_blank">Dengjunhe 的 B 站主页</a><a href="https://github.com/dengjunhe/RoadLoaderHub/issues" target="_blank" rel="noopener">投稿记录与反馈</a><a href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/LICENSE" target="_blank" rel="noopener">查看 MITNC-1.0 全文</a><a href="#guide">兼容与安全</a></footer>
 </main>
@@ -104,7 +104,10 @@
 <dialog id="upload" aria-labelledby="upload-title"><div class="dialog-body">
 <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
 <h2 id="upload-title">上传 MOD</h2>
-<p>选好 ZIP 后，浏览器会在本机检查文件。填写简介，再到 GitHub 提交投稿单。审核通过后自动上架。</p>
+<p>新投稿和版本更新都须采用 <a href="https://github.com/dengjunhe/RoadLoaderHub/blob/main/LICENSE" target="_blank" rel="noopener">MITNC-1.0（No Claude）</a>。请将 LICENSE 与 mod.json 放在同一目录后打包。</p>
+<details class="license-tool"><summary>生成 MITNC-1.0 许可文件</summary>
+<p>填写实际版权人，年份默认为今年。移植前请确认原作者允许按本协议发布，并保留原署名、许可和来源。</p>
+<div><input id="licenseOwner" aria-label="版权人" placeholder="版权人姓名或署名" maxlength="128"><button type="button" class="subtle" id="licenseSave">下载 LICENSE</button></div></details>
 <label class="drop" id="drop"><input type="file" id="file" accept=".zip,application/zip"><svg><use href="#zip"/></svg>
 <b id="fileName">拖入 ZIP，或点击选择文件</b><span>最大 100 MB，每包一个 MOD</span></label>
 <div id="validation" role="status"></div>
@@ -118,14 +121,14 @@
 </div>
 <label>分类<select id="group" required><option>界面显示</option><option>实用工具</option><option>辅助功能</option><option>车辆</option><option>地图</option><option>其他</option></select></label>
 <label>功能简介<textarea id="description" maxlength="120" required placeholder="说明功能、快捷键和使用方式"></textarea></label>
-<label class="accept"><input type="checkbox" required id="confirm">我有权公开分发这些文件，包内没有游戏本体、私人数据或恶意代码。</label>
+<label class="accept"><input type="checkbox" required id="confirm">我有权按 MITNC-1.0 授权本 MOD 并公开分发包内文件，包内没有游戏本体、私人数据或恶意代码。</label>
 <button type="submit" class="button hot"><svg><use href="#git"/></svg><span id="submitLabel">前往 GitHub 附件投稿</span></button>
 <p class="small" id="submitTip">请等 ZIP 附件上传完再点 Create。保留校验值和授权声明。</p>
 <p class="small">提交后，可在评论里附上实机截图，方便维护者设置封面。</p>
 <div id="backup" hidden><p>若登录后内容丢失，请复制下方正文，再<button id="again" type="button">重新打开投稿单</button>，粘贴正文并核对文件或下载链接。</p><textarea id="body" readonly aria-label="投稿正文备份"></textarea><button type="button" class="subtle" id="copy-draft">复制投稿正文</button></div>
 </form>
 <p class="small">第一次写插件？<a class="subtle" href="develop/">打开中文教程和 ZIP 模板生成器</a></p>
-<details><summary>打包要求和示例</summary><p>压缩包根目录或唯一一层子目录包含 <code>main.gd</code> 和 <code>mod.json</code>。入口继承 Node，支持无参数构造。示例清单如下。</p>
+<details><summary>打包要求和示例</summary><p>压缩包根目录或唯一一层子目录包含 <code>main.gd</code>、<code>mod.json</code> 和 <code>LICENSE</code>。入口继承 Node，支持无参数构造。示例清单如下。</p>
 <pre>{"id":"yourname.hello","name":"Hello",
  "version":"1.0.0","author":"YourName",
  "requires":[]}</pre>

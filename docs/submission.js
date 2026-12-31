@@ -27,6 +27,7 @@ export function submissionDraft(mod,category,description,release=''){
     '依赖: '+(mod.requires.join(', ')||'无'),
     'SHA-256: '+mod.hash,
     '',
+    '本 MOD 按 MITNC-1.0（No Claude）授权，ZIP 内已附完整许可文件。',
     '我有权在本仓库公开分发这些文件，并同意人工审核和重新打包。'
   ].join('\n')
   return {title,body}

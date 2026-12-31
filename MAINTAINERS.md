@@ -4,6 +4,8 @@
 
 ## 审核一个投稿
 
+新投稿和版本更新必须采用 [MITNC-1.0（No Claude）](LICENSE)。在[投稿页](https://dengjunhe.github.io/RoadLoaderHub/#upload)填写实际版权人，生成 LICENSE，放在 mod.json 同级再打包。审核时核对版权人、授权范围和移植来源，文本检查无法验证授权真伪。授权不明确时请退回补充。历史版本保留原许可。
+
 需要 Python 3.10+、Git 和已登录正确账号的 GitHub CLI。以下命令从仓库根目录运行。请将编号、文件路径和描述换成真实内容。
 
 1. 确认 Issue 作者、许可和附件来源，下载 ZIP 至仓库之外或 .review 目录。未审核文件不要放进游戏目录。运行以下命令获取清单、条目和 SHA-256。

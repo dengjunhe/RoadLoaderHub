@@ -152,6 +152,25 @@ def check_port_update(old, m):
         check(all(m.get(k)==old.get(k) for k in ('author','portedBy','sourceUrl')),
               '更新移植包时需要保留原作者、移植者和原作链接')
 
+MITNC_TEXT=(ROOT/'LICENSE').read_text(encoding='utf-8')
+
+def require_mitnc(files):
+    """Only for new submissions. Keep historical catalogs and local installs readable."""
+    choices=[k for k in files if k.lower() in ('license','license.txt')]
+    msg='投稿须在 mod.json 同级附一份完整的 MITNC-1.0（No Claude）LICENSE 或 LICENSE.txt，请在仓库投稿页生成。'
+    check(len(choices)==1,msg)
+    raw=files[choices[0]]
+    check(len(raw)<=16384,msg)
+    try:
+        value=raw.decode('utf-8-sig').replace('\r\n','\n').strip()
+    except UnicodeError:
+        raise ValueError(msg) from None
+    expected=MITNC_TEXT.strip().split('\n')
+    lines=value.split('\n')
+    check(len(lines)==len(expected) and lines[:3]==expected[:3] and lines[4:]==expected[4:],msg)
+    notice=re.fullmatch(r'Copyright \(c\) [0-9]{4}(?:-[0-9]{4})? (.+)',lines[3])
+    check(notice and clean(notice[1],128) and notice[1] not in ('[Your Name]','[作者名]','<作者名>'),'请在 MITNC-1.0 版权行填写年份和实际权利人。')
+
 def read_zip(blob):
     check(0<len(blob)<=SIZE and blob[:4]==b'PK\x03\x04','请选择不超过 100 MB（100 MiB）的 ZIP')
     files={}; seen=set(); total=0
@@ -258,6 +277,7 @@ def catalog_bytes(rows):
 def add(source,title,summary,category,owner,login,issue,cover='desert',date=None):
     check(clean(title,48) and clean(summary,120) and category in GROUPS,'请核对标题、简介和分类')
     m,files=read_zip(source)
+    require_mitnc(files)
     # Only re-pack vetted content. This strips extraneous ZIP metadata and normalizes root paths.
     data=repack(files)
     check(read_zip(data)[0]==m,'打包校验失败')
@@ -352,6 +372,7 @@ def issue_data(number):
 
 def inspect(source):
     m,files=read_zip(source)
+    require_mitnc(files)
     print(json.dumps(m,ensure_ascii=True,indent=2))
     for key,data in files.items():
         print(ascii(key),len(data),'bytes')

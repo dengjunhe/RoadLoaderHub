@@ -220,6 +220,10 @@ dialog p:last-child{margin-bottom:0}
 .subtle,#detail .bottom .fav[aria-pressed=false]{font-size:14px;color:var(--text)}
 #detail .bottom .fav:hover,.bottom .subtle:hover{color:var(--hot)}
 .drop{margin:18px 0 12px;display:flex;align-items:center;text-align:center;gap:5px;flex-direction:column;position:relative;padding:22px 14px;color:var(--muted);background:var(--field);border:1px dashed #71827b;border-radius:var(--edge)}
+.license-tool{margin:12px 0 18px;padding:10px 14px;background:var(--tint);border-radius:6px}
+.license-tool summary{cursor:pointer;font-weight:700}
+.license-tool div{display:flex;align-items:center;gap:12px}
+.license-tool input{flex:1;min-width:0;padding:8px}
 .drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .drop svg{width:32px;height:32px;color:var(--hot);stroke-width:1.5;margin-bottom:5px}
 .drop b{max-width:100%}

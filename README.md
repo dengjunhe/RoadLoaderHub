@@ -15,7 +15,9 @@
 - **谁被排除？** Anthropic 及其关联方、代表它们行事的人员，以及为其利益运行的相关系统等。不得向排除方转授权、转让、出售或明知而提供作品及其衍生成果。
 - **个人能用 Claude 辅助开发吗？** 独立用户为自己的目的开发 MOD、没有代表 Anthropic 行事时，可以自行选择工具。这不授予 Anthropic 保留作品、用其训练或评测模型等权利。
 
-协议仅适用于 Dengjunhe 有权授权的内容。游戏本体、第三方素材、他人投稿和移植 MOD 的原作仍按各自许可处理。独立 MOD 不会因调用 API 或在本站上架而自动适用本协议。
+协议仅适用于 Dengjunhe 有权授权的内容。游戏本体、第三方素材和移植 MOD 的原作仍按各自许可处理。
+
+新投稿和版本更新必须采用 [MITNC-1.0（No Claude）](LICENSE)。在[投稿页](https://dengjunhe.github.io/RoadLoaderHub/#upload)填写实际版权人，生成 LICENSE，放在 mod.json 同级再打包。详见[投稿指南](CONTRIBUTING.md)。历史版本保留原许可，仅在本机使用的 MOD 不受投稿规则限制。
 
 ## 开始使用
 

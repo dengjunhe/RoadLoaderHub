@@ -3,12 +3,23 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
-import {checkZip,validCredits,MAX_ZIP,MAX_EXPANDED} from '../docs/check.js'
+import {licenseFor,checkZip,validCredits,MAX_ZIP,MAX_EXPANDED} from '../docs/check.js'
 const files=name=>readFileSync(new URL('../docs/'+name,import.meta.url))
 import {submissionDraft,releaseZip,ISSUE_LIMIT} from '../docs/submission.js'
 const mods=JSON.parse(files('catalog-v2.json'))
 const mock=extra=>new File([execFileSync(process.platform==='win32'?'python':'python3',['-c',
   'import sys;sys.path.insert(0,"tools");import hub,json;sys.stdout.buffer.write(hub.archive({"main.gd":b"extends Node","mod.json":json.dumps(dict(id="test.one",version="1.0.0",name="Test",author="Player")).encode()'+extra+'}))'])],'test.zip')
+test('MITNC is mandatory on submission and the generator matches LICENSE',async()=>{
+ const original=files('../LICENSE').toString().replace(/\r\n/g,'\n')
+ assert.equal(licenseFor('Dengjunhe',2026),original)
+ assert.throws(()=>licenseFor('[Your Name]'))
+ assert.ok(licenseFor('夏天 $&').includes(' 夏天 $&\n'))
+ const options={requireLicense:true}
+ for(const extra of ['',',"LICENSE":b"MITNC-1.0"',',"nested/LICENSE":hub.MITNC_TEXT.encode()',',"LICENSE":hub.MITNC_TEXT.encode(),"LICENSE.txt":hub.MITNC_TEXT.encode()']){
+   await assert.rejects(checkZip(mock(extra),options),/MITNC/)
+ }
+ assert.equal((await checkZip(mock(',"License.txt":hub.MITNC_TEXT.encode("utf-8-sig")'),options)).id,'test.one')
+})
 test('Catalog, hashes and archive compatibility',async()=>{
  for(const m of mods){
    if(m.releaseTag){
@@ -160,6 +171,9 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  events.storage({key:'rl-favorites'})
  assert.match(get('cards').innerHTML,/road.clock/)
  await get('file').onchange({target:{files:[mock('')]}})
+ assert.equal(get('submission').hidden,true)
+ assert.match(get('validation').textContent,/MITNC/)
+ await get('file').onchange({target:{files:[mock(',"LICENSE":hub.MITNC_TEXT.encode()')]}})
  assert.equal(get('submission').hidden,false)
  get('description').value='test & note';get('confirm').checked=true
  get('submission').onsubmit({preventDefault(){}})
@@ -167,6 +181,7 @@ test('Search, filtering, bookmarking, details and submission draft without netwo
  assert.equal(draft.pathname,'/dengjunhe/RoadLoaderHub/issues/new')
  assert.match(draft.searchParams.get('body'),/SHA-256: [0-9a-f]{64}/)
  assert.match(draft.searchParams.get('body'),/test & note/)
+ assert.match(draft.searchParams.get('body'),/MITNC-1.0/)
  assert.match(draft.searchParams.get('body'),/我有权在本仓库公开分发这些文件/)
  assert.equal(get('body').value,draft.searchParams.get('body'))
  const title=draft.searchParams.get('title')

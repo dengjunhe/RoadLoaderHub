@@ -1,6 +1,18 @@
-import {checkZip,validCredits,MAX_ZIP} from './check.js?v=141'
-import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=141'
+import {checkZip,validCredits,MAX_ZIP,licenseFor} from './check.js?v=mitnc1'
+import {submissionDraft,ISSUE_LIMIT,releaseZip} from './submission.js?v=mitnc1'
 const $=id=>document.getElementById(id)
+const owner=$('licenseOwner')
+owner.oninput=()=>owner.setCustomValidity('')
+$('licenseSave').onclick=()=>{
+  let license
+  try{license=licenseFor(owner.value.trim())}
+  catch(error){owner.setCustomValidity(error.message);owner.reportValidity();return}
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([license],{type:'text/plain;charset=utf-8'}))
+  link.download='LICENSE'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
 const repo='https://github.com/dengjunhe/RoadLoaderHub'
 const packageHref=m=>m.releaseTag?repo+'/releases/download/'+m.releaseTag+'/'+m.file:'files/'+m.file
 function validPackage(m){
@@ -340,7 +352,7 @@ async function prepare(file){
   $('fileTip').hidden=false
   $('validation').className='';$('validation').textContent='正在本机检查文件…'
   try{
-    const result=await checkZip(file,{signal:reading.signal,progress:n=>{
+    const result=await checkZip(file,{requireLicense:true,signal:reading.signal,progress:n=>{
       if(token===request)$('validation').textContent='正在本机检查 '+size(file.size)+' 的 ZIP… '+n+'%'
     }})
     if(token!==request)return
@@ -349,7 +361,7 @@ async function prepare(file){
     if(!prev && result.id.startsWith('road.'))throw Error('road. 为项目保留前缀，请使用自己的命名空间。')
     if(prev?.portedBy&&['author','portedBy','sourceUrl'].some(k=>prev[k]!==result[k]))throw Error('请保留原作者、移植者和原作链接。')
     mod=result
-    $('validation').textContent='格式检查通过，尚未上传。'+mod.name+' · '+mod.id+' · v'+mod.version+(mod.apiVersion===1?' · API v1':'')+(mod.portedBy?' · 原作者：'+mod.author+' · 移植者：'+mod.portedBy:'')
+    $('validation').textContent='格式和 MITNC-1.0 文本检查通过，尚未上传。'+mod.name+' · '+mod.id+' · v'+mod.version+(mod.apiVersion===1?' · API v1':'')+(mod.portedBy?' · 原作者：'+mod.author+' · 移植者：'+mod.portedBy:'')
     $('submission').hidden=false
     $('fileTip').hidden=true
     $('description').value=prev?.summary||''

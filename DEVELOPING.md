@@ -103,6 +103,8 @@ func greet() -> void:
 
 ## 分享作品
 
+新投稿和版本更新必须采用 [MITNC-1.0（No Claude）](LICENSE)。在[投稿页](https://dengjunhe.github.io/RoadLoaderHub/#upload)填写实际版权人，生成 LICENSE，放在 mod.json 同级再打包。使用 SDK 或在线编辑器导出后，请检查 ZIP 是否包含该文件。仅在本地调试无需此步骤。
+
 投稿 ZIP 最大 100 MB（100 MiB），展开后最大 256 MiB，最多 512 项。25 MB 以内可直接附在 GitHub 投稿单，超过 25 MB 时请在投稿页填写 GitHub Release 的公开 ZIP 下载链接。下载大文件请使用 RoadLoader 1.3.1 或更新版本。
 
 只打包自己的插件文件。把 `mod.json`、`main.gd` 和用到的资源放在 ZIP 根目录，在新目录里检查一次实际解压结果。填写自己的唯一 ID、署名、版本、快捷键和依赖，按 [投稿指南](CONTRIBUTING.md) 到 [上传页](https://dengjunhe.github.io/RoadLoaderHub/#upload) 预检并提交。移植作品用 `author` 保留原作者，用 `portedBy` 标注移植者。

@@ -12,9 +12,20 @@ import hub
 
 def package(mid='driver.hello',ver='1.0.0',author='Driver',deps=None,extra=None):
     meta=dict(name='Hello',id=mid,version=ver,author=author,requires=[] if deps is None else deps)
-    return hub.archive({'mod.json':json.dumps(meta).encode(),'main.gd':b'extends Node',**(extra or {})})
+    return hub.archive({'mod.json':json.dumps(meta).encode(),'main.gd':b'extends Node','LICENSE':hub.MITNC_TEXT.replace('2026 Dengjunhe','2026 Driver').encode(),**(extra or {})})
 
 class Checks(unittest.TestCase):
+    def test_license_required_for_publication(self):
+        _,files=hub.read_zip(package())
+        license=files.pop('LICENSE')
+        for extra in ({},{'LICENSE':b'MITNC-1.0'},{'LICENSE':license+b'changes'},
+                      {'assets/LICENSE':license},{'LICENSE':license,'LICENSE.txt':license},
+                      {'LICENSE':license.replace(b'Driver',b'[Your Name]')}):
+            with self.assertRaisesRegex(ValueError,'MITNC'):
+                hub.add(hub.archive({**files,**extra}), 'Example','Hello','其他',20,'driver',1)
+        files['License.txt']=b'\xef\xbb\xbf'+license.replace(b'\n',b'\r\n')
+        hub.require_mitnc(hub.read_zip(hub.archive({'mod/'+k:v for k,v in files.items()}))[1])
+
     def test_fixtures(self):
         hub.validate()
         html=(hub.SITE/'index.html').read_text('utf8')
@@ -204,7 +215,7 @@ class Checks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             site=Path(tmp)/'docs'
             site.mkdir()
-            with patch.object(hub,'SITE',site),patch.object(hub,'CATALOG',site/'catalog-v2.json'),patch.object(hub,'INLINE_SIZE',1024):
+            with patch.object(hub,'SITE',site),patch.object(hub,'CATALOG',site/'catalog-v2.json'),patch.object(hub,'INLINE_SIZE',3500):
                 def publish(blob,number):
                     return hub.add(blob,'Example','Hello','其他',20,'driver',number)
                 publish(package(mid='small.demo'),1)
