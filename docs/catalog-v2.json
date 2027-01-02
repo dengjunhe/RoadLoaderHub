@@ -218,5 +218,24 @@
     "sourceSha256": "14ba4a41322334d1b5ecd2fcd5e4a3ef3cccba1e798ee5cb05556cb21dc36aa3",
     "apiVersion": 1,
     "screenshot": "705cc68537dc111ceed116fa40fbcf60af5e1aad523888a75cca975098e0da4f"
+  },
+  {
+    "id": "keijqk.autosub",
+    "title": "自动字幕",
+    "summary": "为《The Long Drive》new-test 提供游戏内语音、电台与电视歌曲的简体中文字幕。 字幕最多两行、38 字；多条字幕从底部向上堆叠；电台淡蓝色、电视白色、敌人淡黄色。 支持字幕开关、字体、字号、边缘效果、加框和文本框透明度。",
+    "category": "界面显示",
+    "version": "0.2.0",
+    "author": "KeiJQK",
+    "owner": 362432811,
+    "login": "Kei-JQK",
+    "issue": 4,
+    "requires": [],
+    "date": "2027-01-02",
+    "cover": "desert",
+    "file": "keijqk.autosub-0.2.0.zip",
+    "size": 79989,
+    "sha256": "8e09075220f66abd756e795544c8968a67482686caa3c88208f61610f3dd0575",
+    "sourceSha256": "18594b607d4aafedb1c26fcf5beb5397dc2c8b07d7269f5559ea156e3622dde0",
+    "apiVersion": 1
   }
 ]
